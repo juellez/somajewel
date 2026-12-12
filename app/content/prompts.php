@@ -147,6 +147,15 @@ return [
         ],
 
         // The plum counter card (Today and Progress).
+        // Settings: the games you can play with your account.
+        'games' => [
+            'title'     => 'Games',
+            'body'      => 'Games that use your SomaJewel account. Practices you do in them count here. Each opens in a new window you can save to your Home Screen.',
+            'last'      => 'Last practice {date}',
+            'not_yet'   => 'No practice logged yet',
+            'opens_new' => 'Opens in a new window',
+        ],
+
         // Today's list of what's been logged.
         'today_log' => [
             'title' => 'Today so far',

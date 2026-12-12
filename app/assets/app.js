@@ -1056,6 +1056,32 @@
     return m ? decodeURIComponent(m[1]) : '';
   }
 
+  /**
+   * Games you can play with your SomaJewel account. Each opens in a new
+   * window, where it can be saved to the Home Screen on its own. Your
+   * account works in all of them; what's shown is when you last practiced there.
+   */
+  function gamesCard() {
+    const games = state.games || [];
+    if (!games.length) return null;
+    const g = state.ui.games;
+    return section({
+      eyebrow: g.title,
+      body: [
+        el('p', { class: 'card__body', text: g.body }),
+        el('ul', { class: 'games' }, games.map((game) => el('li', {},
+          el('a', { class: 'game', href: game.url, target: '_blank', rel: 'noopener' },
+            el('span', { class: 'game__icon' }, icon(game.icon)),
+            el('span', { class: 'game__text' },
+              el('span', { class: 'game__name', text: game.name }),
+              el('span', { class: 'game__desc', text: game.description }),
+              el('span', { class: `game__last ${game.last ? 'is-played' : ''}` },
+                game.last ? t('games.last', { date: shortDate(game.last) }) : g.not_yet)),
+            el('span', { class: 'game__open', 'aria-label': g.opens_new }, icon('arrow-right')))))),
+      ],
+    });
+  }
+
   function settingsView() {
     // Time zone: follows this device, shown for reference (not a choice).
     const facts = el('dl', { class: 'facts' },
@@ -1114,6 +1140,7 @@
         body: el('a', { class: 'settings-link', href: '#practices' },
           el('span', { class: 'card__body', text: t('practices.settings_body') }), icon('arrow-right')),
       }),
+      gamesCard(),
       section({
         eyebrow: t('community.settings_link'),
         body: el('a', { class: 'settings-link', href: '#community' },

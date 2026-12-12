@@ -1,5 +1,6 @@
 {
   "name": "Tarot Spider",
   "description": "Spider solitaire with a tarot deck: three majors travel with each game, with a breath and one tiny task between deals.",
-  "table_prefix": "ts"
+  "table_prefix": "ts",
+  "icon": "sparkle"
 }
