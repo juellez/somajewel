@@ -187,7 +187,7 @@ function renderStatus() {
   const st = document.getElementById('status');
   if (!st) return;
   const stuck = game.isStuck();
-  st.textContent = stuck ? 'No moves left · Undo, or Menu › New game to call it' : '';
+  st.textContent = stuck ? 'No moves left · Undo, or Menu › New Game to call it' : '';
   st.classList.toggle('on', stuck);
 }
 

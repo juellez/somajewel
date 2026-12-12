@@ -171,11 +171,11 @@ export function openInterlude(result) {
       picked = picked === k ? null : k;
       box.querySelectorAll('.task').forEach((x) => x.classList.toggle('on', +x.dataset.k === picked));
       $('il-go').disabled = picked === null;
-      $('il-go').textContent = picked === null ? 'Choose one' : 'I did it';
+      $('il-go').textContent = picked === null ? 'Choose One' : 'I Did It';
     };
   });
   $('il-go').disabled = true;
-  $('il-go').textContent = 'Choose one';
+  $('il-go').textContent = 'Choose One';
 
   const finish = () => { $('interlude').hidden = true; openShuffle(); };
 
@@ -197,7 +197,7 @@ export function openInterlude(result) {
       hub.logInterstitial({ mood: check.mood, note: check.note }); // queued if SomaJewel can't be reached
       finish();
     };
-    $('il-skip').onclick = finish;
+    $('il-skip').onclick = (e) => { e.preventDefault(); finish(); };
     $('il-choose').hidden = true;
     $('il-notice').hidden = false;
     document.querySelector('#interlude .il-wrap').classList.add('noticing'); // just the practice and your body
@@ -317,7 +317,7 @@ function showReading(r, then) {
   $('rd-sub').textContent = `${fmtDate(r.at)} · ${r.result === 'won' ? 'won in' : 'played'} ${fmtClock(r.elapsed)}`;
   renderReadingCards(r);
   $('rd-journal').value = r.journal || '';
-  $('rd-go').textContent = then ? 'Save and continue' : 'Save';
+  $('rd-go').textContent = then ? 'Save and Continue' : 'Save';
   updateDayOne();
   $('reading').hidden = false;
   $('reading').scrollTop = 0;
@@ -366,7 +366,7 @@ $('rd-copy').onclick = async () => {
   const text = readingText(current);
   const b = $('rd-copy');
   b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
-  const done = () => { b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = 'Copy reading'; }, 1600); };
+  const done = () => { b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = 'Copy Reading'; }, 1600); };
   try { await navigator.clipboard.writeText(text); done(); }
   catch {
     const ta = document.createElement('textarea');

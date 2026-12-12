@@ -294,3 +294,6 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 body:has(#shuffle:not([hidden])) #meta { visibility: hidden; }
 .ghost:disabled { opacity: .45; cursor: default; }
 .il-wrap.noticing .il-head, .il-wrap.noticing .breath, .il-wrap.noticing .mantra, .il-wrap.noticing .il-notice, .il-wrap.noticing #il-today { display: none; }
+#il-log { margin-top: 8px; }
+.il-skip { align-self: center; margin: 4px 0 8px; padding: 8px 12px; font-size: 17px; color: var(--sub); text-decoration: underline; text-underline-offset: 3px; }
+.il-skip:hover, .il-skip:focus-visible { color: var(--text); }
