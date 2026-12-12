@@ -143,6 +143,21 @@ return [
         ],
 
         // The plum counter card (Today and Progress).
+        // Today's list of what's been logged.
+        'today_log' => [
+            'title' => 'Today so far',
+            'one'   => '1 logged',
+            'count' => '{n} logged',
+        ],
+
+        // Today's slim band: days and reps, and the day the app counts as today.
+        'band' => [
+            'label' => 'Today',
+            'days'  => 'days',
+            'reps'  => 'reps',
+            'ends'  => 'Today ends at {time}',
+        ],
+
         'counters' => [
             'days'          => 'Days',
             'streak'        => 'Streak',
@@ -199,7 +214,7 @@ return [
             'save'    => 'I practiced gratitude',
         ],
 
-        // "Log this for Today | Yesterday", shown until noon.
+        // "Log this for Today | Yesterday", shown for the first 12 hours of the day (3am to 3pm).
         'when' => [
             'label'     => 'Log this for',
             'today'     => 'Today',
@@ -244,6 +259,11 @@ return [
             'add'            => 'Add a declaration',
             'placeholder'    => 'I am a stand for…  /  I am a commitment to…',
             'refine'         => 'Refine',
+            'short_name'     => 'Short name',
+            'short_label'    => 'Short name (shows beside practices, up to {max} letters)',
+            'short_placeholder' => 'e.g. Voice',
+            'short_saved'    => 'Short name saved.',
+            'short_cleared'  => 'Short name removed.',
             'retire'         => 'Retire',
             'reactivate'     => 'Reactivate',
             'save'           => 'Save declaration',
@@ -268,10 +288,13 @@ return [
             'monday'         => 'Monday',
             'beta_title'     => 'Beta',
             'beta_body'      => 'Try these out and tell me what you think in Share Feedback.',
-            'timezone_title' => 'Time zone',
-            'timezone_body'  => 'Your practice day starts at midnight in this time zone, and the noon cutoff for logging yesterday follows it too.',
-            'now'            => 'It\'s {time} there now.',
-            'use_device'     => 'Use this device\'s time zone ({zone})',
+            'timezone_title' => 'Date & Time',
+            'timezone_body'  => 'Your practice days follow your device\'s time zone.',
+            'tz_zone'        => 'Time zone',
+            'tz_now'         => 'Time now',
+            'tz_day_start'   => 'Days start and end at',
+            'tz_yesterday'   => 'Grace period for logging yesterday',
+            'tz_until'       => 'Until {time}',
             'save'           => 'Save',
             'saved'          => 'Settings saved.',
             'about_title'    => 'About',
@@ -309,6 +332,8 @@ return [
         // rename, and add your own.
         'practices' => [
             'edit'          => 'Edit practices',
+            'settings_link' => 'Practices',
+            'settings_body' => 'Choose what\'s on your practice card. Show, hide, rename or add your own.',
             'title'         => 'Practices',
             'lede'          => 'Choose what\'s on your practice card. Tap a practice to read about it or rename it. Hidden practices keep their reps and history.',
             'intro_title'   => 'What makes it a practice?',
@@ -414,13 +439,6 @@ return [
             'preview'      => 'See the welcome page',
         ],
 
-        // Shown on Today when this device's time zone differs from yours
-        // (traveling, or a new phone).
-        'timezone_prompt' => [
-            'text'   => 'This device is on {device}. Your practice days follow {current}.',
-            'switch' => 'Switch to {device}',
-            'keep'   => 'Keep {current}',
-        ],
 
         'progress' => [
             'rituals_eyebrow'      => 'Your Day',
@@ -501,7 +519,9 @@ return [
             'mood_required'        => 'Tap how you feel now.',
             'empty'                => 'Write something in at least one box.',
             'limit'                => 'You can hold up to {max} declarations. Retire one to add another.',
-            'grace_closed'         => 'It\'s past noon, so this can only be logged for today.',
+            'short_name_long'      => 'Keep the short name to {max} letters or fewer.',
+            'bad_week_start'       => 'Choose Sunday or Monday.',
+            'grace_closed'         => 'It\'s past {until}, so this can only be logged for today.',
             'already_logged'       => 'Yesterday already has this one. Log it for today instead.',
             'already_today'        => 'Today already has this one. Refresh to edit it.',
             'feedback_empty'       => 'Write a note or pick a name first.',

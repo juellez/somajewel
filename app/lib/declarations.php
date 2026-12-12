@@ -13,6 +13,8 @@ const USP_MAX_DECLARATIONS = 3;
 
 const USP_RETIRED = 'archived'; // database status for a retired declaration
 
+const USP_SHORT_NAME_MAX = 16; // letters in a declaration's short name
+
 /** Active declarations, oldest first. Pass USP_RETIRED for retired ones (newest first). */
 function usp_declarations(int $user_id, string $status = 'active'): array
 {
@@ -20,7 +22,7 @@ function usp_declarations(int $user_id, string $status = 'active'): array
 
     $order = $status === 'active' ? 'created_at, id' : 'updated_at DESC, id DESC';
     return $wpdb->get_results($wpdb->prepare(
-        'SELECT id, text FROM ' . usp_table('declarations') . "
+        'SELECT id, text, short_name FROM ' . usp_table('declarations') . "
          WHERE user_id = %d AND status = %s ORDER BY $order",
         $user_id,
         $status
@@ -113,5 +115,37 @@ function usp_reactivate_declaration(int $user_id, int $id): ?string
         return 'limit';
     }
     $wpdb->update(usp_table('declarations'), ['status' => 'active'], ['id' => $id], ['%s'], ['%d']);
+    return null;
+}
+
+/**
+ * Sets a declaration's short name (active or retired), or clears it when empty.
+ * Returns an error code, or null on success.
+ */
+function usp_save_declaration_short_name(int $user_id, int $id, string $short_name): ?string
+{
+    global $wpdb;
+
+    $owned = $wpdb->get_var($wpdb->prepare(
+        'SELECT 1 FROM ' . usp_table('declarations') . ' WHERE id = %d AND user_id = %d',
+        $id,
+        $user_id
+    ));
+    if (!$owned) {
+        return 'not_found';
+    }
+
+    $short_name = trim(preg_replace('/\s+/', ' ', $short_name));
+    if (mb_strlen($short_name) > USP_SHORT_NAME_MAX) {
+        return 'short_name_long';
+    }
+
+    $wpdb->update(
+        usp_table('declarations'),
+        ['short_name' => $short_name === '' ? null : $short_name],
+        ['id' => $id],
+        ['%s'],
+        ['%d']
+    );
     return null;
 }

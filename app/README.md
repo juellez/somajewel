@@ -27,11 +27,14 @@ Database tables (`{prefix}usp_*`) are created automatically on first visit.
 - **Tabs:** Today, Progress, Reflect, and History along the bottom. At the
   top, the compass opens Declarations and the cog shows who's signed in, with
   Log Out.
-- **Today:** the counters (Days, Streak, Longest, Reps), a checklist of today's
-  rituals with the practices named ("Centering ×3"), then the rituals
-  themselves: morning clearing, practice (declaration + skill + mood check),
-  and evening gratitude. Any one of them counts for the day. The practice card
-  opens on arrival and stays open after logging, ready for the next rep. Each
+- **Today:** a slim band (Days and Reps, and the date the app counts as
+  today; streak and longest are on Progress), then the rituals: morning
+  clearing, practice (declaration + skill + mood check), and evening
+  gratitude, each closed until tapped, with a check and the time or count once
+  logged ("✓ 7:42 am", "✓ ×3"). Any one of them counts for the day. Below
+  them, "Today so far" lists everything logged today with its time (in your
+  zone), mood, declaration short name and note. The practice card stays open
+  after logging, ready for the next rep. Each
   skill shows a teal badge with today's reps and its running total. Conscious
   Rest is a skill, so choosing rest with intention counts too.
 - **Moods:** twelve, in a 4×3 grid, from lifted to settled to heavy. "Other"
@@ -54,8 +57,9 @@ Database tables (`{prefix}usp_*`) are created automatically on first visit.
 - **Day starts at 3am:** a practice day runs 3am to 3am in your time zone,
   so 2:30am Wednesday is still Tuesday night (`USP_DAY_START_HOUR` in
   `lib/streaks.php`; 0 = midnight).
-- **Grace window:** until noon, anything can be logged for yesterday, for late
-  nights. Streaks are recalculated from the days you actually logged, so a
+- **Grace window:** for the first 12 hours of the practice day (3am to 3pm),
+  anything can also be logged for yesterday, for late nights. From 3pm until the
+  day ends at 3am, only today can be logged. Streaks are recalculated from the days you actually logged, so a
   late entry fills its gap. Clearing and gratitude are once a day: once today's is logged, its card
   opens it for editing instead of a new one. Yesterday
   only appears on their cards if yesterday doesn't have one yet. Practices can
@@ -73,10 +77,21 @@ Database tables (`{prefix}usp_*`) are created automatically on first visit.
   reflections. Tap a day for a read-only summary: Rituals (clearing, then
   gratitude), then Practices grouped by declaration, one line per rep in the
   order logged, each with its mood and note.
-- **Settings** (cog → Settings): time zone (set from the device on first
-  visit; Today offers to switch if the device later shows a different zone),
-  week start (Sunday or Monday), and beta switches for the app name and icon
-  style.
+- **Time zone follows the device:** the app sends the device's zone with
+  every request (`X-USP-Timezone`), and practice days follow it, so when you
+  travel your days travel with you. The last-seen zone is saved on the profile
+  (shown read-only in Settings, for troubleshooting). Entries keep the date
+  they were logged for, so a zone change never moves anything already logged.
+  New entries' `created_at` is saved in UTC.
+- **Settings** (cog → Settings): your time zone, day start and "yesterday"
+  cutoff (read-only), week start (Sunday or Monday), and beta switches for the
+  app name and icon style.
+  Practices, Community sharing and Feedback open from Settings.
+- **Screens stack like a native app:** a screen opened on top of another
+  (e.g. Edit practices from Today) leads back to it by name ("← Today",
+  "← Settings") and returns you where you were scrolled. What you'd picked on
+  the practice card (declaration, practice, mood, note) waits for you until
+  it's logged, even across a reload in the same tab.
 - **Weekly reflection timing:** each week's reflection opens Friday and stays
   editable until the next one opens; Today nudges Friday through Monday. Then
   it's read-only in History.
@@ -122,7 +137,8 @@ entries), and keep words in `{braces}`, which the app fills in.
 | Tab names, top bar, settings menu, footer links | `'ui'` → `'nav'` |
 | Greetings | `'ui'` → `'greeting'` |
 | Counter labels and the line under them | `'ui'` → `'counters'` |
-| Today's checklist, and which days the weekly line shows | `'ui'` → `'checklist'` |
+| Which days the weekly reflection line shows on Today | `'ui'` → `'checklist'` |
+| Today so far | `'ui'` → `'today_log'` |
 | Card labels and buttons (clearing, practice, gratitude) | `'ui'` → `'clearing'`, `'practice'`, `'gratitude'` |
 | The Today / Yesterday choice | `'ui'` → `'when'` |
 | Reflect tab | `'ui'` → `'reflect'` |
@@ -134,7 +150,7 @@ entries), and keep words in `{braces}`, which the app fills in.
 | Error messages | `'ui'` → `'errors'`, `'mic'` |
 | App name, and the names to try (beta) | `'ui'` → `'app'` → `'name'`, and `'name_test'` |
 | Icon style test (A/B) | `'ui'` → `'icon_test'` |
-| Settings screen and the time zone prompt | `'ui'` → `'settings'`, `'timezone_prompt'` |
+| Settings screen | `'ui'` → `'settings'` |
 | When the weekly reflection opens | `'ui'` → `'reflect'` → `'opens_on'` |
 | Practices screen, including "What makes it a practice?" | `'ui'` → `'practices'` |
 | Community screen and sharing switches | `'ui'` → `'community'` |
@@ -146,8 +162,8 @@ there yet, add it to that file (see the note at its top).
 
 Numbers that shape the practice live in code: milestones (`USP_MILESTONES`)
 and declaration goals (`USP_DECLARATION_GOALS`) in `lib/entries.php`, the
-limit of 3 declarations in `lib/declarations.php`, and the noon grace window
-and 3am day start in `lib/streaks.php`.
+limit of 3 declarations in `lib/declarations.php`, and the 12-hour grace window
+(`USP_GRACE_HOURS`) and 3am day start in `lib/streaks.php`.
 
 ## Files
 
@@ -179,7 +195,6 @@ browser vendor (Google or Apple), not this server.
 
 ## Roadmap
 
-- Settings: choose your timezone
 - Export your history (for reviewing patterns, or with AI)
 - Friends: see each other's streaks, send nudges
 - Installable app (PWA) with daily push reminders

@@ -11,12 +11,15 @@
  * along entry by entry, so an entry logged for yesterday (see the grace window
  * below) fills its gap and the streak comes out right.
  *
- * Grace window: until noon, entries can be logged for yesterday. Late nights
- * happen; practice includes being kind to yourself about that.
+ * Grace window: for the first 12 hours of a practice day (3am to 2:59pm),
+ * entries can also be logged for yesterday. Late nights happen; practice
+ * includes being kind to yourself about that. From 3pm until the day ends at
+ * 3am, only today can be logged: at 1am you're still in today, so there's no
+ * "yesterday" to offer.
  */
 
-const USP_GRACE_HOUR     = 12; // entries for yesterday are allowed before this local hour
 const USP_DAY_START_HOUR = 3;  // a new practice day starts at this local hour (0 = midnight)
+const USP_GRACE_HOURS    = 12; // for this many hours after the day starts, yesterday can be logged too
 
 function usp_zone(string $timezone): DateTimeZone
 {
@@ -42,11 +45,33 @@ function usp_days_between(string $from, string $to): int
     return (int) $a->diff($b)->format('%r%a');
 }
 
-/** True while the grace window for logging yesterday is open. */
+/** True while the grace window for logging yesterday is open: the first USP_GRACE_HOURS of the practice day. */
 function usp_can_log_yesterday(string $timezone, ?DateTimeImmutable $now = null): bool
 {
     $now ??= new DateTimeImmutable('now', usp_zone($timezone));
-    return (int) $now->format('G') < USP_GRACE_HOUR;
+    $hours_into_day = ((int) $now->format('G') - USP_DAY_START_HOUR + 24) % 24;
+    return $hours_into_day < USP_GRACE_HOURS;
+}
+
+/** A local hour as people say it: 3 -> "3am", 12 -> "noon", 15 -> "3pm", 0 -> "midnight". */
+function usp_hour_label(int $hour): string
+{
+    $hour %= 24;
+    if ($hour === 0) return 'midnight';
+    if ($hour === 12) return 'noon';
+    return ($hour % 12) . ($hour < 12 ? 'am' : 'pm');
+}
+
+/** When the practice day starts, e.g. "3am". */
+function usp_day_start_label(): string
+{
+    return usp_hour_label(USP_DAY_START_HOUR);
+}
+
+/** When the grace window for yesterday closes, e.g. "3pm". */
+function usp_grace_until_label(): string
+{
+    return usp_hour_label(USP_DAY_START_HOUR + USP_GRACE_HOURS);
 }
 
 /** Distinct days with at least one entry, oldest first (Y-m-d). */

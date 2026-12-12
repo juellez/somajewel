@@ -236,6 +236,7 @@ function usp_build_state(int $user_id): array
         return [
             'id'       => $id,
             'text'     => $d['text'],
+            'short'    => $d['short_name'] ?: null,
             'progress' => usp_declaration_progress($reps['declarations'][$id] ?? 0),
             'skills'   => $skills,
         ];
@@ -264,6 +265,7 @@ function usp_build_state(int $user_id): array
         'user'             => ['name' => wp_get_current_user()->display_name],
         'today'            => $today->format('Y-m-d'),
         'day_start_hour'   => USP_DAY_START_HOUR,
+        'day_start_label'  => usp_day_start_label(),
         'timezone'         => $profile['timezone'],
         'timezone_set'     => (bool) ($profile['timezone_set'] ?? false),
         'week_start'       => (int) ($profile['week_start'] ?? 1),
@@ -274,19 +276,21 @@ function usp_build_state(int $user_id): array
         'stats'            => usp_streak_stats($user_id) + ['reps' => array_sum($reps['types'])],
         'today_counts'     => usp_today_counts($user_id, $today->format('Y-m-d')),
         'today_rituals'    => usp_today_rituals($user_id, $today->format('Y-m-d')), // to edit, not repeat
+        'today_log'        => usp_history_day($user_id, $today->format('Y-m-d'))['items'] ?? [], // "Today so far"
         'today_skills'     => (object) $today_reps['skills'],
         'grace'            => [
             'open'      => usp_can_log_yesterday($profile['timezone']),
             'yesterday' => $today->modify('-1 day')->format('Y-m-d'),
             // Rituals already logged for yesterday: no second one for that day.
             'logged'    => usp_rituals_logged($user_id, $today->modify('-1 day')->format('Y-m-d')),
-            'until'     => USP_GRACE_HOUR === 12 ? 'noon' : sprintf('%d:00', USP_GRACE_HOUR),
+            'until'     => usp_grace_until_label(),
         ],
         'moods'            => $moods,
         'skills'           => $skills,
         'declarations'     => $declarations,
         'retired'          => $retired,
         'max_declarations' => USP_MAX_DECLARATIONS,
+        'short_name_max'   => USP_SHORT_NAME_MAX,
         'last_declaration' => $last_declaration ?: null,
         'rituals'          => $rituals,
         'clearing'         => $content['clearing'],

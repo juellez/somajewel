@@ -17,7 +17,8 @@
     const res = await fetch(`${USP.api}?${query}`, {
       method,
       credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', 'X-USP-Nonce': USP.nonce },
+      // Practice days follow the device you're on: its zone goes with every request.
+      headers: { 'Content-Type': 'application/json', 'X-USP-Nonce': USP.nonce, 'X-USP-Timezone': deviceZone() },
       body: body ? JSON.stringify(body) : undefined,
     });
     if (res.status === 401 || res.status === 403) {
@@ -58,13 +59,33 @@
   }
 
   /** Teal badge for today's count. */
+  /** "7:42 am": when something was logged (UTC ISO), in your time zone. */
+  function loggedAt(iso) {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleTimeString('en-US', { timeZone: state.timezone, hour: 'numeric', minute: '2-digit' })
+        .replace(/\s?([AP])M$/, (m, x) => ` ${x.toLowerCase()}m`);
+    } catch (e) { return ''; }
+  }
+
+  /** When today's clearing or gratitude was logged, e.g. "7:42 am". */
+  function loggedTime(type) {
+    const item = (state.today_log || []).find((i) => i.type === type);
+    return item ? loggedAt(item.at) : '';
+  }
+
+  /** A card's done mark: a check, then the time or the count. */
+  function doneMark(text) {
+    return [icon('check'), ` ${text}`];
+  }
+
   function todayBadge(n) {
     return el('span', { class: 'today-badge', text: String(n) });
   }
 
   /**
    * Screen text from content/prompts.php ('ui'), by dotted path, with
-   * {placeholders} filled in: t('counters.note_grace', { until: 'noon' }).
+   * {placeholders} filled in: t('counters.note_grace', { until: '3pm' }).
    */
   function t(path, vars = {}) {
     let value = state && state.ui;
@@ -102,7 +123,7 @@
 
   /** An API error code as a sentence, or the general "not saved". */
   function errorText(code) {
-    const text = t(`errors.${code}`, { max: state.max_declarations });
+    const text = t(`errors.${code}`, { max: code === 'short_name_long' ? state.short_name_max : state.max_declarations, until: state.grace.until });
     return text === `errors.${code}` ? t('app.save_error') : text;
   }
 
@@ -348,7 +369,7 @@
     return btn;
   }
 
-  // ---------- grace window: log for yesterday until noon ----------
+  // ---------- grace window: log for yesterday, first 12 hours of the day ----------
 
   /**
    * "Today | Yesterday" choice, shown only before noon. Rituals (clearing,
@@ -445,12 +466,25 @@
     );
   }
 
-  /** Today's practices by name: "Centering ×3, Conscious Rest". */
-  function practicedToday() {
-    return state.skills
-      .filter((s) => state.today_skills[s.key])
-      .map((s) => (state.today_skills[s.key] > 1 ? `${s.title} ×${state.today_skills[s.key]}` : s.title))
-      .join(', ');
+  /**
+   * Today's slim band: days and reps on the left; on the right, the day the
+   * app counts as today. Between midnight and 3am the clock already shows the
+   * next date, so then it also says when today ends. Streak and longest live
+   * on Progress.
+   */
+  function todayBand() {
+    const s = state.stats;
+    const [y, m, d] = state.today.split('-').map(Number);
+    const date = `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${m}/${d}`;
+    const stat = (value, label) => el('span', { class: 'band__stat' },
+      el('b', { text: Number(value).toLocaleString() }), ' ', el('span', { text: label }));
+    return el('section', { class: 'band', 'aria-label': t('band.label') },
+      el('div', { class: 'band__stats' }, stat(s.days, t('band.days')), stat(s.reps, t('band.reps'))),
+      el('div', { class: 'band__day' },
+        el('span', { class: 'band__date', text: date }),
+        clockDate(state.timezone) !== state.today
+          ? el('span', { class: 'band__ends', text: t('band.ends', { time: state.day_start_label }) })
+          : null));
   }
 
   /** Weekly questions answered so far. */
@@ -459,35 +493,39 @@
   }
 
   /**
-   * Today's three rituals, one per line, with the practices named. On the
-   * days set in content (checklist.weekly_days), a fourth line nudges toward
-   * the weekly reflection until something is answered.
+   * On the days set in content (checklist.weekly_days), a nudge toward the
+   * weekly reflection until something is answered.
    */
-  function ritualList() {
-    const c = state.today_counts;
-    const row = (name, done, detail) =>
-      el('li', { class: `ritual ${done ? 'is-done' : ''}` },
-        icon(done ? 'check' : 'circle'),
-        el('span', { text: name }),
-        detail ? el('span', { class: 'ritual__detail', text: detail }) : null
-      );
-
+  function weeklyNudge() {
     const days = (state.ui.checklist && state.ui.checklist.weekly_days) || [];
-    const nudge = state.weekly && !weeklyAnswered() && days.includes(weekday(state.today))
-      ? el('li', {},
-        el('a', { class: 'ritual ritual--weekly', href: '#reflect' },
-          icon('notebook'),
-          el('span', { text: t('checklist.weekly') }),
-          el('span', { class: 'ritual__detail', text: t('checklist.weekly_progress', { n: 0, total: state.weekly.questions.length }) }),
-          icon('arrow-right')))
-      : null;
+    if (!state.weekly || weeklyAnswered() || !days.includes(weekday(state.today))) return null;
+    return el('a', { class: 'ritual ritual--weekly', href: '#reflect' },
+      icon('notebook'),
+      el('span', { text: t('checklist.weekly') }),
+      el('span', { class: 'ritual__detail', text: t('checklist.weekly_progress', { n: 0, total: state.weekly.questions.length }) }),
+      icon('arrow-right'));
+  }
 
-    return el('ul', { class: 'rituals', 'aria-label': t('nav.today') },
-      row(t('checklist.clearing'), c.clearing),
-      row(t('checklist.practice'), c.practice, practicedToday()),
-      row(t('checklist.gratitude'), c.gratitude),
-      nudge
-    );
+  /**
+   * Today so far: everything logged today, in order, with the time, mood,
+   * the declaration's short name (if it has one) and the note.
+   */
+  function todayLog() {
+    const items = state.today_log || [];
+    if (!items.length) return null;
+    const titles = { clearing: state.clearing.title, gratitude: state.gratitude.title };
+    return el('section', { class: 'log', 'aria-label': t('today_log.title') },
+      el('div', { class: 'log__head' },
+        el('h2', { class: 'log__title', text: t('today_log.title') }),
+        el('span', { class: 'muted small', text: items.length === 1 ? t('today_log.one') : t('today_log.count', { n: items.length }) })),
+      el('ul', { class: 'log__list' }, items.map((i) => el('li', { class: 'log__item' },
+        el('span', { class: 'log__time', text: loggedAt(i.at) }),
+        el('span', { class: 'log__body' },
+          el('span', { class: 'log__what' },
+            el('span', { text: i.skill || titles[i.type] || i.title }),
+            i.mood ? el('span', { class: 'log__mood', text: ` · ${i.mood.label}` }) : null,
+            declarationTag(i.decl_short)),
+          i.summary || i.note ? el('span', { class: 'log__note', text: [i.summary, i.note].filter(Boolean).join(' · ') }) : null)))));
   }
 
   // ---------- morning clearing ----------
@@ -514,7 +552,7 @@
     return card('clearing', {
       eyebrow: t('clearing.eyebrow'),
       title: c.title,
-      done: state.today_counts.clearing ? [icon('check'), ` ${t('cards.done')}`] : '',
+      done: state.today_counts.clearing ? doneMark(loggedTime('clearing') || t('cards.done')) : '',
       body: [
         el('p', { class: 'card__body', text: c.intro }),
         logged ? el('p', { class: 'card__editing', text: t('cards.editing') }) : null,
@@ -526,12 +564,24 @@
 
   // ---------- practice ----------
 
+  /**
+   * What's picked on the practice card but not yet logged: declaration,
+   * practice, mood and note. It survives a trip to another screen (e.g. Edit
+   * practices) and a page reload in this tab, and clears once logged.
+   */
+  let practiceDraft = {};
+  try { practiceDraft = JSON.parse(sessionStorage.getItem('sj_practice_draft') || '{}') || {}; } catch (e) { practiceDraft = {}; }
+  function keepDraft(draft) {
+    practiceDraft = draft;
+    try { sessionStorage.setItem('sj_practice_draft', JSON.stringify(draft)); } catch (e) { /* storage unavailable */ }
+  }
+
   function practiceCard() {
     const n = state.today_counts.practice;
     const meta = {
       eyebrow: t('practice.eyebrow'),
       title: t('practice.title'),
-      done: n ? [todayBadge(n), t('cards.today')] : '',
+      done: n ? doneMark(`×${n}`) : '',
     };
 
     if (!state.declarations.length) {
@@ -548,6 +598,7 @@
     const save = el('button', { class: 'btn btn--primary', type: 'button', text: t('practice.save') });
     const hint = el('p', { class: 'skill-hint', 'aria-live': 'polite' });
     const update = () => {
+      keepDraft({ decl: decl.value, skill: skill.value, mood: mood.value, note: note.field.value });
       save.disabled = !(decl.value && skill.value && mood.value);
       // The chosen skill's description, and its own note prompt (e.g. conscious rest).
       const chosen = state.skills.find((x) => x.key === skill.value);
@@ -555,13 +606,20 @@
       note.field.placeholder = (chosen && chosen.note_placeholder) || t('practice.note');
     };
 
-    const decl = declarationChoices({ selected: defaultDeclaration(), onChange: update });
+    // Pick up where you left off: a draft's choices, if they still exist.
+    const d = practiceDraft;
+    const shown = state.skills.filter((s) => !s.hidden);
+    const decl = declarationChoices({
+      selected: state.declarations.some((x) => x.id === d.decl) ? d.decl : defaultDeclaration(),
+      onChange: update,
+    });
     const skill = choiceGroup(
-      state.skills.filter((s) => !s.hidden).map((s) => ({ value: s.key, text: s.title, count: s.count, today: state.today_skills[s.key] || 0 })),
-      { label: t('practice.skill'), onChange: update }
+      shown.map((s) => ({ value: s.key, text: s.title, count: s.count, today: state.today_skills[s.key] || 0 })),
+      { label: t('practice.skill'), selected: shown.some((s) => s.key === d.skill) ? d.skill : null, onChange: update }
     );
-    const mood = moodPad({ onChange: update });
-    const note = textField({ rows: 2, placeholder: t('practice.note'), label: t('practice.note') });
+    const mood = moodPad({ selected: state.moods.some((m) => m.key === d.mood) ? d.mood : '', onChange: update });
+    const note = textField({ rows: 2, placeholder: t('practice.note'), label: t('practice.note'), value: d.note || '' });
+    note.field.addEventListener('input', update);
 
     // "+ New" next to the declarations, while there's room for another.
     const declSlot = el('div', { class: 'decl-slot' }, decl.node);
@@ -575,14 +633,23 @@
     const when = whenPicker();
     update();
 
-    save.addEventListener('click', () => withButton(save, error, () => saveEntry('practice', {
-      type: 'practice',
-      declaration_id: decl.value,
-      skill_key: skill.value,
-      mood: mood.value,
-      note: note.field.value,
-      for: when.value,
-    })));
+    save.addEventListener('click', () => withButton(save, error, async () => {
+      const payload = {
+        type: 'practice',
+        declaration_id: decl.value,
+        skill_key: skill.value,
+        mood: mood.value,
+        note: note.field.value,
+        for: when.value,
+      };
+      keepDraft({ decl: decl.value }); // logged: start the next rep fresh, same declaration
+      try {
+        await saveEntry('practice', payload);
+      } catch (err) {
+        keepDraft({ decl: payload.declaration_id, skill: payload.skill_key, mood: payload.mood, note: payload.note });
+        throw err;
+      }
+    }));
 
     return card('practice', {
       ...meta,
@@ -617,7 +684,7 @@
     return card('gratitude', {
       eyebrow: t('gratitude.eyebrow'),
       title: g.title,
-      done: state.today_counts.gratitude ? [icon('check'), ` ${t('cards.done')}`] : '',
+      done: state.today_counts.gratitude ? doneMark(loggedTime('gratitude') || t('cards.done')) : '',
       body: [
         el('p', { class: 'card__body', text: g.intro }),
         logged ? el('p', { class: 'card__editing', text: t('cards.editing') }) : null,
@@ -779,6 +846,36 @@
     return el('div', { class: 'decl-form' }, node, el('div', { class: 'decl-form__actions' }, save, cancel), error);
   }
 
+  /** A declaration's short name as a small tag, e.g. "Voice" (null when it has none). */
+  function declarationTag(short) {
+    return short ? el('span', { class: 'decl-tag', text: short }) : null;
+  }
+
+  /** Edits a declaration's short name in place: a short field with Save and Cancel. Empty clears it. */
+  function shortNameForm(decl, { onCancel }) {
+    const id = `short-${decl.id}`;
+    const field = el('input', { class: 'field', id, type: 'text', maxlength: String(state.short_name_max), placeholder: t('declarations.short_placeholder'), autocomplete: 'off' });
+    field.value = decl.short || '';
+    const error = el('p', { class: 'form-error', 'aria-live': 'polite' });
+    const save = el('button', { class: 'btn btn--small', type: 'button', text: t('declarations.save_refined') });
+    const cancel = el('button', { class: 'link', type: 'button', text: t('declarations.cancel') });
+    cancel.addEventListener('click', onCancel);
+    const submit = () => withButton(save, error, async () => {
+      const short = field.value.trim();
+      const res = await api('declaration_short_name', { method: 'POST', body: { id: decl.id, short_name: short } });
+      state = res.state;
+      render();
+      toast(short ? t('declarations.short_saved') : t('declarations.short_cleared'));
+    });
+    save.addEventListener('click', submit);
+    field.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    setTimeout(() => field.focus(), 0);
+    return el('div', { class: 'decl-form' },
+      el('label', { class: 'question__hint', for: id, text: t('declarations.short_label', { max: state.short_name_max }) }),
+      el('div', { class: 'decl-form__row' }, field, save, cancel),
+      error);
+  }
+
   /** "47 reps" and a bar toward 300 (then 3,000), or "Embodied". */
   function declarationMeter(p) {
     const reps = p.count === 1 ? t('declarations.one_rep') : t('declarations.reps', { n: p.count.toLocaleString() });
@@ -829,15 +926,21 @@
       const row = el('li', { class: 'decl' });
       const show = () => {
         const refine = el('button', { class: 'link', type: 'button', text: t('declarations.refine') });
+        const short = el('button', { class: 'link', type: 'button', text: t('declarations.short_name') });
         const retire = el('button', { class: 'link', type: 'button', text: t('declarations.retire') });
         refine.addEventListener('click', () => row.replaceChildren(declarationForm(d, { onCancel: show })));
+        short.addEventListener('click', () => row.replaceChildren(
+          el('p', { class: 'decl__text', text: d.text }),
+          declarationMeter(d.progress),
+          shortNameForm(d, { onCancel: show })));
         retire.addEventListener('click', () => {
           if (confirm(t('declarations.retire_confirm'))) declarationAction('declaration_retire', d.id, t('declarations.retired'));
         });
         row.replaceChildren(
           el('p', { class: 'decl__text', text: d.text }),
+          d.short ? el('div', {}, declarationTag(d.short)) : null,
           declarationMeter(d.progress),
-          el('div', { class: 'decl__actions' }, refine, retire));
+          el('div', { class: 'decl__actions' }, refine, short, retire));
       };
       show();
       return row;
@@ -845,7 +948,7 @@
 
     const canAdd = decls.length < max;
     return [
-      el('a', { class: 'back-link', href: `#${backTo}` }, icon('arrow-left'), t('app.back')),
+      backLink(),
       el('h1', { class: 'top__greeting', text: t('declarations.title') }),
       intro,
       section({
@@ -880,6 +983,20 @@
     return tz.split('/').pop().replace(/_/g, ' ');
   }
 
+  /** "Saturday, 12/12/2026" in a time zone. */
+  function dateIn(tz) {
+    try {
+      return new Date().toLocaleDateString('en-US', { timeZone: tz, weekday: 'long', month: '2-digit', day: '2-digit', year: 'numeric' });
+    } catch (e) { return ''; }
+  }
+
+  /** The calendar date on the clock in a time zone, as Y-m-d. */
+  function clockDate(tz) {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    } catch (e) { return ''; }
+  }
+
   function timeIn(tz) {
     try {
       return new Date().toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' });
@@ -897,31 +1014,6 @@
     } catch (err) {
       if (err.message !== 'auth') toast(errorText(err.message));
     }
-  }
-
-  /**
-   * On Today, when this device is in a different zone than your practice days
-   * (traveling, a new phone): offer to switch. "Keep" is remembered per pair.
-   */
-  function timezonePrompt() {
-    const device = deviceZone();
-    if (!state.timezone_set || !device || device === state.timezone) return null;
-    const key = `${device}|${state.timezone}`;
-    try { if (localStorage.getItem('sj_tz_keep') === key) return null; } catch (e) { /* ignore */ }
-
-    const vars = { device: zoneName(device), current: zoneName(state.timezone) };
-    const box = el('div', { class: 'notice', role: 'status' });
-    const switchBtn = el('button', { class: 'btn btn--small', type: 'button', text: t('timezone_prompt.switch', vars) });
-    const keepBtn = el('button', { class: 'link', type: 'button', text: t('timezone_prompt.keep', vars) });
-    switchBtn.addEventListener('click', () => saveSettings({ timezone: device }, t('settings.saved')));
-    keepBtn.addEventListener('click', () => {
-      try { localStorage.setItem('sj_tz_keep', key); } catch (e) { /* ignore */ }
-      box.remove();
-    });
-    box.append(
-      el('p', {}, icon('clock'), ` ${t('timezone_prompt.text', vars)}`),
-      el('div', { class: 'notice__actions' }, switchBtn, keepBtn));
-    return box;
   }
 
   // ---------- settings ----------
@@ -964,23 +1056,14 @@
   }
 
   function settingsView() {
-    const device = deviceZone();
-    let zones = [];
-    try { zones = Intl.supportedValuesOf('timeZone'); } catch (e) { /* older browser */ }
-    for (const z of [state.timezone, device, 'UTC']) if (z && !zones.includes(z)) zones.push(z);
-    zones.sort();
-
-    // Time zone
-    const now = el('p', { class: 'card__body' });
-    const select = el('select', { class: 'field field--select', id: 'tz', 'aria-label': t('settings.timezone_title') },
-      zones.map((z) => el('option', { value: z, selected: z === state.timezone, text: z.replace(/_/g, ' ') })));
-    const showNow = () => { now.textContent = `${zoneName(select.value)}. ${t('settings.now', { time: timeIn(select.value) })}`; };
-    select.addEventListener('change', showNow);
-    showNow();
-    const useDevice = device && device !== state.timezone
-      ? el('button', { class: 'link', type: 'button', text: t('settings.use_device', { zone: zoneName(device) }) })
-      : null;
-    if (useDevice) useDevice.addEventListener('click', () => { select.value = device; showNow(); });
+    // Time zone: follows this device, shown for reference (not a choice).
+    const facts = el('dl', { class: 'facts' },
+      el('dt', { text: t('settings.tz_zone') }),
+      el('dd', {}, el('span', { text: zoneName(state.timezone) }), el('small', { text: state.timezone.replace(/_/g, ' ') })),
+      el('dt', { text: t('settings.tz_now') }),
+      el('dd', {}, el('span', { text: dateIn(state.timezone) }), el('small', { text: timeIn(state.timezone) })),
+      el('dt', { text: t('settings.tz_day_start') }), el('dd', { text: state.day_start_label }),
+      el('dt', { text: t('settings.tz_yesterday') }), el('dd', { text: t('settings.tz_until', { time: state.grace.until }) }));
 
     // Week start
     let weekStart = state.week_start;
@@ -994,7 +1077,7 @@
     });
 
     const save = el('button', { class: 'btn btn--primary', type: 'button', text: t('settings.save') });
-    save.addEventListener('click', () => saveSettings({ timezone: select.value, week_start: weekStart }, t('settings.saved')));
+    save.addEventListener('click', () => saveSettings({ week_start: weekStart }, t('settings.saved')));
 
     // Beta: try a name, and an icon style. Each applies right away.
     const ui = state.ui;
@@ -1015,7 +1098,7 @@
     }
 
     return [
-      el('a', { class: 'back-link', href: `#${backTo}` }, icon('arrow-left'), t('app.back')),
+      backLink(),
       el('h1', { class: 'top__greeting', text: t('settings.title') }),
       section({
         eyebrow: t('settings.account_title'),
@@ -1026,13 +1109,18 @@
       el('a', { class: 'btn btn--feedback', href: '#feedback' }, icon('chat-circle-dots'), ` ${t('nav.feedback_form')}`),
       inviteCard(),
       section({
+        eyebrow: t('practices.settings_link'),
+        body: el('a', { class: 'settings-link', href: '#practices' },
+          el('span', { class: 'card__body', text: t('practices.settings_body') }), icon('arrow-right')),
+      }),
+      section({
         eyebrow: t('community.settings_link'),
         body: el('a', { class: 'settings-link', href: '#community' },
           el('span', { class: 'card__body', text: t('community.settings_body') }), icon('arrow-right')),
       }),
       section({
         eyebrow: t('settings.timezone_title'),
-        body: [el('p', { class: 'card__body', text: t('settings.timezone_body') }), select, now, useDevice],
+        body: [el('p', { class: 'card__body', text: t('settings.timezone_body') }), facts],
       }),
       section({
         eyebrow: t('settings.week_title'),
@@ -1085,7 +1173,7 @@
     }));
 
     return [
-      el('a', { class: 'back-link', href: `#${backTo}` }, icon('arrow-left'), t('app.back')),
+      backLink(),
       el('h1', { class: 'top__greeting', text: f.title }),
       el('p', { class: 'lede', text: f.intro }),
       section({ eyebrow: f.kind_label, body: [kind.node, note.node] }),
@@ -1189,7 +1277,7 @@
       () => practiceAction('practice_add', { title: name.value, description: how.value }, p.added)));
 
     return [
-      el('a', { class: 'back-link', href: `#${backTo}` }, icon('arrow-left'), t('app.back')),
+      backLink(),
       el('h1', { class: 'top__greeting', text: p.title }),
       el('p', { class: 'lede', text: p.lede }),
       intro,
@@ -1285,7 +1373,7 @@
     const mine = state.community;
     const sharing = mine.share_progress || mine.share_declarations;
     const top = [
-      el('a', { class: 'back-link', href: `#${backTo}` }, icon('arrow-left'), t('app.back')),
+      backLink(),
       el('h1', { class: 'top__greeting', text: c.title }),
       el('p', { class: 'lede', text: c.lede }),
     ];
@@ -1602,12 +1690,12 @@
   function todayView() {
     return [
       el('h1', { class: 'top__greeting', text: greeting(state.user.name) }),
-      timezonePrompt(),
-      counters(),
-      ritualList(),
+      todayBand(),
+      weeklyNudge(),
       clearingCard(),
       practiceCard(),
       gratitudeCard(),
+      todayLog(),
     ];
   }
 
@@ -1622,13 +1710,47 @@
 
   const VIEWS = ['today', 'progress', 'reflect', 'history', 'declarations', 'settings', 'feedback', 'practices', 'community'];
   const SCREENS = ['declarations', 'settings', 'feedback', 'practices', 'community']; // opened from the top bar or a card, with Back
-  let backTo = 'today'; // where Back goes from those screens
+  let backTo = 'today'; // where Back goes from those screens (the screen you came from)
+
+  /**
+   * Screens open on top of each other, like a native app: each one remembers
+   * the screen under it and where you were scrolled. Leaving it returns you
+   * there, as you left it. A tab (Today, Progress, Reflect, History) starts
+   * the stack over.
+   */
+  const stack = []; // [{ view, y }], the screens under this one
+  const SETTINGS_PAGES = ['practices', 'community', 'feedback']; // with no screen under them, they lead back to Settings
+  // Where you were scrolled when you tapped: by the time the screen changes,
+  // the browser may already have jumped to the top.
+  let tapY = null;
+  document.addEventListener('click', () => { tapY = window.scrollY; }, true);
+  let goingBack = false; // set by the link at the top of a screen
+  let started = false;   // the first screen (a reload or a link) has nothing under it
 
   function setView() {
     const hash = location.hash.slice(1);
     const next = VIEWS.includes(hash) ? hash : 'today';
     const changed = next !== view;
-    if (SCREENS.includes(next) && !SCREENS.includes(view)) backTo = view;
+    let restoreY = 0;
+    if (changed && started) {
+      const under = stack.length ? stack[stack.length - 1] : null;
+      if (goingBack && under && under.view === next) {
+        restoreY = stack.pop().y; // back to the screen underneath, as you left it
+      } else if (SCREENS.includes(next)) {
+        // Opening a screen on top. If it's already further down (going in a
+        // circle), drop it and what's above it, so the stack never loops.
+        const i = stack.findIndex((s) => s.view === next);
+        if (i >= 0) stack.length = i;
+        if (view !== next) stack.push({ view, y: tapY ?? window.scrollY });
+      } else {
+        stack.length = 0; // a tab: start over
+      }
+    }
+    started = true;
+    goingBack = false;
+    const under = stack.length ? stack[stack.length - 1].view : null;
+    backTo = under || (SETTINGS_PAGES.includes(next) ? 'settings' : 'today');
+    tapY = null;
     if (next === 'community' && changed) board = null; // fresh numbers each visit
     view = next;
     document.querySelectorAll('.tabbar__tab, .masthead__icon').forEach((tab) => {
@@ -1637,8 +1759,18 @@
     });
     if (state) {
       render();
-      if (changed) window.scrollTo(0, 0);
+      if (changed) window.scrollTo(0, restoreY);
     }
+  }
+
+  /**
+   * The link at the top of a screen. It names where it goes ("Settings",
+   * "Today"); on Settings and Declarations, which open from anywhere, it's "Back".
+   */
+  function backLink() {
+    const named = SETTINGS_PAGES.includes(view);
+    const label = named ? t(backTo === 'feedback' ? 'nav.feedback_form' : `nav.${backTo}`) : t('app.back');
+    return el('a', { class: 'back-link', href: `#${backTo}`, onclick: () => { goingBack = true; } }, icon('arrow-left'), label);
   }
 
   window.addEventListener('hashchange', setView);
@@ -1648,11 +1780,7 @@
   api('state')
     .then((data) => {
       state = data;
-      openCards.add('practice'); // open on arrival: the main thing you come to do
-      render();
-      // First visit: practice days follow this device's time zone.
-      const device = deviceZone();
-      if (!state.timezone_set && device) saveSettings({ timezone: device });
+      render(); // the state request already carried this device's zone (X-USP-Timezone)
     })
     .catch((err) => {
       if (err.message !== 'auth') {

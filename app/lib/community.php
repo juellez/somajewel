@@ -97,6 +97,10 @@ function usp_community_board(int $viewer_id): array
         ARRAY_A
     ) ?: [];
 
+    // "Today" and "Yesterday" are the viewer's: each person's last entry date
+    // is compared with the viewer's day, so nobody has to know anyone's zone.
+    $viewer_today = usp_today(usp_get_profile($viewer_id)['timezone'])->format('Y-m-d');
+
     $people = [];
     foreach ($rows as $row) {
         $uid = (int) $row['user_id'];
@@ -113,17 +117,19 @@ function usp_community_board(int $viewer_id): array
 
         if ($row['share_progress']) {
             $s     = usp_streak_stats($uid);
-            $today = usp_today($row['timezone'])->format('Y-m-d');
             $person['stats'] = [
                 'days'      => $s['days'],
                 'streak'    => $s['streak'],
                 'longest'   => $s['longest'],
                 'reps'      => array_sum(usp_rep_counts($uid)['types']),
                 'last_date' => $s['last_date'],
-                // Relative to their own day, so time zones don't skew it.
                 'last'      => $s['last_date'] === null ? null
-                    : ($s['done_today'] ? 'today'
-                    : (usp_days_between($s['last_date'], $today) === 1 ? 'yesterday' : 'earlier')),
+                    : match (true) {
+                        // <= 0: someone a zone ahead may already be on the viewer's "tomorrow"
+                        usp_days_between($s['last_date'], $viewer_today) <= 0 => 'today',
+                        usp_days_between($s['last_date'], $viewer_today) === 1 => 'yesterday',
+                        default => 'earlier',
+                    },
             ];
         }
         if ($row['share_declarations']) {

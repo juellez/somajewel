@@ -6,7 +6,8 @@
  *                                               (for: "yesterday" logs it for yesterday, until noon)
  *   POST api.php?action=declaration          → { id?, text }  (create, or refine when id is given)
  *   POST api.php?action=declaration_retire   → { id }
- *   POST api.php?action=settings             → { timezone?, week_start? }
+ *   POST api.php?action=declaration_short_name → { id, short_name }  (empty clears it)
+ *   POST api.php?action=settings             → { week_start }  (the time zone follows the device: X-USP-Timezone)
  *   POST api.php?action=practice             → { key, hidden?, label? }  (label '' resets)
  *   POST api.php?action=practice_add         → { title, description? }
  *   POST api.php?action=practice_delete      → { key }  (your own practices only)
@@ -16,7 +17,8 @@
  *   GET  api.php?action=history_month&month=Y-m   → entry counts per day
  *   GET  api.php?action=history_day&date=Y-m-d    → summaries of that day's entries
  *   GET  api.php?action=history_weekly            → past weekly reflections
- * Requires a WordPress login and the X-USP-Nonce header.
+ * Requires a WordPress login and the X-USP-Nonce header. The app also sends
+ * X-USP-Timezone (the device's zone), which practice days follow.
  */
 
 require __DIR__ . '/bootstrap.php';
@@ -63,6 +65,10 @@ switch ("$method $action") {
 
     case 'POST declaration':
         $error = usp_save_declaration($user_id, (int) ($input['id'] ?? 0) ?: null, (string) ($input['text'] ?? ''));
+        $error ? usp_json(['error' => $error], 400) : usp_json(['state' => usp_build_state($user_id)]);
+
+    case 'POST declaration_short_name':
+        $error = usp_save_declaration_short_name($user_id, (int) ($input['id'] ?? 0), (string) ($input['short_name'] ?? ''));
         $error ? usp_json(['error' => $error], 400) : usp_json(['state' => usp_build_state($user_id)]);
 
     case 'POST declaration_reactivate':
