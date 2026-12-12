@@ -982,7 +982,7 @@
       el('dt', { text: t('settings.tz_now') }),
       el('dd', {}, el('span', { text: dateIn(state.timezone) }), el('small', { text: timeIn(state.timezone) })),
       el('dt', { text: t('settings.tz_day_start') }), el('dd', { text: state.day_start_label }),
-      el('dt', { text: t('settings.tz_yesterday') }), el('dd', { text: state.grace.until }));
+      el('dt', { text: t('settings.tz_yesterday') }), el('dd', { text: t('settings.tz_until', { time: state.grace.until }) }));
 
     // Week start
     let weekStart = state.week_start;
