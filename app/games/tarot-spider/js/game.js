@@ -151,8 +151,13 @@ export function autoMove(from, i) {
   const dests = destinations(G.cols, from, i);
   if (G.holdOn && !G.hold && i === G.cols[from].length - 1) dests.push('H');
   if (!dests.length) return false;
+  // A move that turns up a new card (or completes a suit) changes the board, so it
+  // stands: the next double-tap is a fresh move (e.g. onto the card just turned up),
+  // not "try the next spot / go back".
+  const turnsUp = i > 0 && !G.cols[from][i - 1].up;
+  const found = G.found.length;
   act(() => rawMove(from, i, dests[0]));
-  auto = { id: card.id, from, i, dests, idx: 0, seq };
+  auto = turnsUp || G.found.length !== found ? null : { id: card.id, from, i, dests, idx: 0, seq };
   emit({ type: 'move' });
   return true;
 }
