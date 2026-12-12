@@ -247,8 +247,9 @@ function usp_create_entry(int $user_id, array $in): array
             'mood'           => $mood,
             'answers'        => $answers ? wp_json_encode($answers) : null,
             'note'           => $note !== '' ? $note : null,
+            'created_at'     => gmdate('Y-m-d H:i:s'), // always UTC, whatever the database's own zone
         ],
-        ['%d', '%s', '%s', '%d', '%s', '%s', '%s', '%s']
+        ['%d', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s']
     );
 
     if (!$saved) {

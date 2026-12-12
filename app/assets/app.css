@@ -143,6 +143,27 @@ html { scroll-padding-top: 72px; }
 .counter__label { display: block; font-size: 0.68rem; font-weight: 300; text-transform: uppercase; letter-spacing: 0.16em; opacity: 0.85; }
 .counter__value { display: block; font-weight: 300; font-size: 1.85rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .counter--hero .counter__value { font-size: 2.3rem; }
+.band { background: var(--plum); color: var(--on-plum); border-radius: var(--radius); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.band__stats { display: flex; align-items: baseline; gap: 16px; }
+.band__stat b { font-size: 1.6rem; font-weight: 300; }
+.band__stat span { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; }
+.band__day { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.band__date { font-size: 0.95rem; }
+.band__ends { font-size: 0.75rem; opacity: 0.8; }
+.log { display: grid; gap: 4px; margin-top: 6px; }
+.log__head { display: flex; align-items: baseline; justify-content: space-between; }
+.log__title { margin: 0; font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.log__list { list-style: none; margin: 0; padding: 0; }
+.log__item { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.log__time { font-size: 0.85rem; color: var(--muted); padding-top: 2px; white-space: nowrap; }
+.log__body { display: flex; flex-direction: column; gap: 2px; }
+.log__what .decl-tag { margin-left: 6px; }
+.log__mood { color: var(--rasp-text); }
+.log__note { font-size: 0.9rem; color: var(--muted); font-weight: 300; }
+.facts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; margin: 0; font-size: 0.95rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; text-align: right; display: flex; flex-direction: column; white-space: nowrap; }
+.facts dd small { color: var(--muted); font-size: 0.85rem; }
 .counters__note { margin: 8px 12px 0; text-align: center; font-size: 0.85rem; font-weight: 300; opacity: 0.92; }
 
 /* today's rituals, one per line */
@@ -466,6 +487,9 @@ html { scroll-padding-top: 72px; }
 .decl:first-child { border-top: 0; padding-top: 0; }
 .decl__actions { display: flex; gap: 16px; }
 .decl-form__actions { display: flex; align-items: center; gap: 16px; }
+.decl-form__row { display: flex; align-items: center; gap: 12px; }
+.decl-form__row .field { flex: 1; min-width: 0; }
+.decl-tag { display: inline-block; font-size: 0.75rem; line-height: 1.5; color: var(--rasp-text); border: 1px solid var(--rasp-soft); border-radius: 999px; padding: 1px 9px; white-space: nowrap; vertical-align: middle; }
 .meter { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .meter__bar { flex: 1; height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
 .meter__bar > span { display: block; height: 100%; background: var(--rasp); border-radius: 999px; }
