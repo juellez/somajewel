@@ -195,6 +195,16 @@ function usp_maybe_migrate(): void
         10 => [
             "ALTER TABLE " . usp_table('declarations') . " ADD COLUMN short_name VARCHAR(16) NULL AFTER text",
         ],
+
+        // Games: an entry can come from a game (source = its folder name, e.g.
+        // "tarot-spider"), with the game's own id for it so a resend is
+        // never counted twice.
+        11 => [
+            "ALTER TABLE " . usp_table('entries') . "
+                ADD COLUMN source VARCHAR(40) NULL,
+                ADD COLUMN client_id VARCHAR(64) NULL,
+                ADD UNIQUE KEY user_client (user_id, client_id)",
+        ],
     ];
 
     foreach ($migrations as $version => $queries) {

@@ -43,6 +43,10 @@ return [
         ['key' => 'mutual-connection',             'title' => 'Hand on Heart',             'description' => 'Mutual Connection with Self, Spirit, or another person.'],
         ['key' => 'relational',             'title' => 'Relational',             'description' => 'Centered request or yes/no/maybe. Any practice for the sake of building your capacity to be in Right Relation with self and others.'],
         ['key' => 'prayer',             'title' => 'Prayer',             'description' => 'Daily prayer, devotions, intentions.'],
+        // Logged only by games, in the moment (e.g. a breath between rounds of
+        // Tarot Spider). 'machine': never offered on the practice card or the
+        // Practices screen, and can't be renamed or hidden.
+        ['key' => 'interstitial',   'title' => 'Interstitial',   'description' => 'A short somatic practice done in the moment, inside a game.', 'machine' => true],
     ],
 
     'clearing' => [

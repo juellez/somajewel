@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#3A2419">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tarot Spider">
+<title>Tarot Spider</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-theme="rosa">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="s-C" viewBox="0 0 24 24"><path fill="currentColor" d="M1.5 1H22.5L12 20.5Z M7 20H17V23H7Z"/></symbol>
+    <symbol id="s-W" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1C13 6 19 9 19 15A7 7 0 0 1 5 15C5 11.5 7 9.5 8.5 8C8.5 11 10 12.5 11 12.5C10 9 10 5 12 1Z"/></symbol>
+    <symbol id="s-S" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2L22.5 21H1.5Z M0 11.2H24V14.2H0Z"/></symbol>
+    <symbol id="s-P" viewBox="0 0 24 24"><path fill="currentColor" d="M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12Z"/></symbol>
+    <symbol id="b-rosa" viewBox="-24 -24 48 48"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 0C7 -9 7 -20 0 -22C-7 -20 -7 -9 0 0Z"/><path transform="rotate(45)" d="M0 0C7 -9 7 -20 0 -22C-7 -20 -7 -9 0 0Z"/><path transform="rotate(90)" d="M0 0C7 -9 7 -20 0 -22C-7 -20 -7 -9 0 0Z"/><path transform="rotate(135)" d="M0 0C7 -9 7 -20 0 -22C-7 -20 -7 -9 0 0Z"/><path transform="rotate(180)" d="M0 0C7 -9 7 -20 0 -22C-7 -20 -7 -9 0 0Z"/><path transform="rotate(225)" d="M0 0C7 -9 7 -20 0 -22C-7 -20 -7 -9 0 0Z"/><path transform="rotate(270)" d="M0 0C7 -9 7 -20 0 -22C-7 -20 -7 -9 0 0Z"/><path transform="rotate(315)" d="M0 0C7 -9 7 -20 0 -22C-7 -20 -7 -9 0 0Z"/></g></symbol>
+    <symbol id="b-compass" viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-width="1.2"/><polygon fill="currentColor" points="24,3 26.8,21.2 45,24 26.8,26.8 24,45 21.2,26.8 3,24 21.2,21.2"/></symbol>
+    <symbol id="b-moon" viewBox="0 0 24 48"><g fill="currentColor"><circle cx="12" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="1"/><path d="M12 13A5 5 0 1 0 12 23A4 4 0 1 1 12 13Z"/><circle cx="12" cy="24" r="5.5"/><path d="M12 25A5 5 0 1 1 12 35A4 4 0 1 0 12 25Z"/><circle cx="12" cy="42" r="4" fill="none" stroke="currentColor" stroke-width="1"/></g></symbol>
+  </defs>
+</svg>
+
+<header id="bar">
+  <button class="icon" id="btn-menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7H20M4 12H20M4 17H20"/></svg></button>
+  <div id="title">TAROT SPIDER</div>
+  <div id="meta"><span id="m-time">0:00</span><span id="m-moves">0 moves</span></div>
+</header>
+
+<main id="table"><div id="layer"></div></main>
+
+<nav id="dock">
+  <button class="dock-btn" id="btn-undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9L9 4M4 9H15A5 5 0 0 1 15 19H11"/></svg><span>Undo</span></button>
+  <button class="stock-btn" id="btn-stock" aria-label="Deal a new row"></button>
+  <button class="dock-btn" id="btn-hint"><svg viewBox="0 0 24 24"><path d="M9 18H15M10 21H14M12 3A6 6 0 0 0 8 13.5C8.7 14.2 9 15 9 16H15C15 15 15.3 14.2 16 13.5A6 6 0 0 0 12 3Z"/></svg><span>Hint</span></button>
+  <div id="status" role="status" aria-live="polite"></div>
+</nav>
+
+<div id="pill" hidden>
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7V12L15 14"/></svg>
+  <span id="pill-text"></span>
+  <button id="pill-x" aria-label="Dismiss check-in"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
+</div>
+
+<div id="toast" hidden role="status"><span id="toast-text"></span><button id="toast-act" hidden></button><button id="toast-x" aria-label="Dismiss"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>
+
+<!-- Shuffle ritual -->
+<section id="shuffle" class="screen" hidden>
+  <div class="sh-wrap">
+    <div class="sh-suits"><span class="sub">Suits</span><div class="seg" id="sh-suits"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+    <div class="sh-intro">
+      <div class="kicker">SET YOUR INTENTION</div>
+      <p class="sh-lead">Hold your deck. When you're ready, tap to start/stop shuffling.</p>
+    </div>
+    <button id="sh-deck" aria-label="Deck. Tap to shuffle or stop, double-tap to deal">
+      <span class="sh-card"></span><span class="sh-card"></span><span class="sh-card"></span><span class="sh-card"></span>
+    </button>
+    <p class="sh-count" id="sh-count">&nbsp;</p>
+    <button class="primary" id="sh-deal">Deal</button>
+  </div>
+</section>
+
+<!-- Altar sheet -->
+<section id="altar" class="sheet" hidden>
+  <div class="sheet-body">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <div class="kicker">ALTAR</div>
+      <button class="close" data-close aria-label="Close altar"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
+    </div>
+    <div id="altar-cards"></div>
+    <div id="altar-detail"></div>
+    <p class="sheet-foot" id="altar-foot"></p>
+  </div>
+</section>
+
+<!-- Reading (after each game) -->
+<section id="reading" class="screen" hidden>
+  <div class="rd-wrap">
+    <div class="il-head"><div class="kicker">YOUR READING</div><div class="sub" id="rd-sub"></div></div>
+    <div id="rd-cards"></div>
+    <div id="rd-positions"></div>
+    <label class="rd-label" for="rd-journal">Your reflection</label>
+    <textarea id="rd-journal" rows="5" placeholder="What came up? A word, a feeling, a next step..."></textarea>
+    <div class="rd-actions">
+      <button class="ghost" id="rd-copy">Copy reading</button>
+      <a class="ghost" id="rd-dayone" href="#">Open in Day One</a>
+    </div>
+    <button class="primary" id="rd-go">Save and continue</button>
+    <div class="sub center" id="rd-note">Readings are saved on this device. Find them in Menu › Past readings.</div>
+  </div>
+</section>
+
+<!-- Past readings -->
+<section id="readings" class="sheet" hidden>
+  <div class="sheet-body">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <div class="kicker">PAST READINGS</div>
+      <button class="close" data-close aria-label="Close past readings"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
+    </div>
+    <div id="rd-list"></div>
+  </div>
+</section>
+
+<!-- Interlude -->
+<section id="interlude" class="screen" hidden>
+  <div class="il-wrap">
+    <div class="il-head"><div class="kicker" id="il-kicker">GAME COMPLETE</div><div class="sub" id="il-sub"></div></div>
+    <div class="breath"><span></span><span></span><span></span><em id="breath-word">IN</em></div>
+    <div class="mantra" id="il-mantra"></div>
+    <p class="il-notice">Take one breath. Notice the little hit of having finished something in one sitting. Where do you feel it?</p>
+    <div class="kicker">ONE TINY THING BEFORE THE NEXT DEAL</div>
+    <div id="il-tasks"></div>
+    <button class="primary" id="il-go" disabled>Choose one to deal again</button>
+    <div class="sub center" id="il-today"></div>
+  </div>
+</section>
+
+<!-- Menu -->
+<section id="menu" class="sheet" hidden>
+  <div class="sheet-body">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <div class="kicker">MENU</div>
+      <button class="close" data-close aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
+    </div>
+    <div class="menu-row">
+      <button class="ghost" id="mn-new">New game</button>
+      <button class="ghost" id="mn-restart">Restart this deal</button>
+    </div>
+    <button class="ghost" id="mn-readings">Past readings</button>
+    <div class="opt"><div class="opt-label">Suits <span class="sub">(next game)</span></div><div class="seg" data-opt="suits"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+    <div class="opt"><div class="opt-label">Theme</div><div class="seg" data-opt="theme"><button data-v="rosa">SomaRosa</button><button data-v="jewel">Jewel</button></div></div>
+    <div class="opt"><div class="opt-label">Card back</div><div class="seg" data-opt="back"><button data-v="lotus">Lotus</button><button data-v="seal">Seal</button><button data-v="classic">Classic</button></div></div>
+    <div class="opt"><div class="opt-label">Empty columns<br><span class="sub">when dealing</span></div><div class="seg" data-opt="dealRule"><button data-v="classic">Classic</button><button data-v="gentle">Gentle</button><button data-v="free">Free</button></div></div>
+    <div class="opt"><div class="opt-label">Check-in</div><div class="seg" data-opt="checkin"><button data-v="15">15m</button><button data-v="20">20m</button><button data-v="30">30m</button><button data-v="0">Off</button></div></div>
+    <div class="kicker" style="margin-top:8px">YOUR NUMBERS</div>
+    <div id="stats"></div>
+  </div>
+</section>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

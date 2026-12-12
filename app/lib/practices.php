@@ -78,6 +78,9 @@ function usp_save_practice_pref(int $user_id, array $in): ?string
     if (!$skill || !empty($skill['deleted'])) {
         return 'not_found';
     }
+    if (!empty($skill['machine'])) {
+        return 'not_found'; // logged only by games; nothing to show, hide or rename
+    }
 
     // Your own practices are renamed in place; built-ins get a personal label.
     if (array_key_exists('label', $in) && $skill['custom']) {
