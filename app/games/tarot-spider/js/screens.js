@@ -149,53 +149,64 @@ export function openInterlude(result) {
   const pool = [...content.tasks];
   const three = [];
   while (three.length < 3 && pool.length) three.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-  const options = [...three.map((t2) => ({ label: t2, kind: 'task' })), { label: 'Three more slow breaths', kind: 'breath', tag: 'somatic' }];
+  // Any of these can be a somatic practice when you pair it with noticing your
+  // body: signed in, the next screen offers SomaJewel's mood check, and logging
+  // it records an Interstitial. There's no skip; one breath is the smallest option.
+  const options = [
+    ...three.map((t2) => ({ label: t2, kind: 'task' })),
+    { label: 'Three more slow breaths', kind: 'breath' },
+    { label: 'Something else', kind: 'other' },
+  ];
   picked = null;
-  // Signed in with SomaJewel: the somatic option gets the mood check, and
-  // picking a mood logs it as an Interstitial. Its note starts with your
-  // reflection from this game's reading, which you can change.
   const session = hub.current() || {};
-  const moodBox = $('il-mood');
-  let check = null;
-  moodBox.hidden = true;
-  moodBox.innerHTML = '';
-  if (session.logged_in) {
-    const latest = game.loadReadings()[0];
-    const fresh = latest && Date.now() - Date.parse(latest.at) < 30 * 60000 ? (latest.journal || '').trim() : '';
-    check = hub.moodCheck({ notePlaceholder: 'Optional note' });
-    check.note = fresh.length > 200 ? `${fresh.slice(0, 199)}…` : fresh;
-    const hint = document.createElement('p');
-    hint.className = 'il-mood-hint';
-    hint.textContent = 'Pick how you feel to log this breath in SomaJewel.';
-    moodBox.append(check.node, hint);
-  }
+  $('il-choose').hidden = false;
+  $('il-notice').hidden = true;
+  document.querySelector('#interlude .il-wrap').classList.remove('noticing');
+
   const box = $('il-tasks');
-  box.innerHTML = options.map((o, k) => `<button class="task" data-k="${k}"><span class="dot"></span><span>${o.label}</span>${o.tag ? `<span class="tag">${o.tag}</span>` : ''}</button>`).join('');
+  box.innerHTML = options.map((o, k) => `<button class="task" data-k="${k}"><span class="dot"></span><span>${o.label}</span></button>`).join('');
   box.querySelectorAll('.task').forEach((b) => {
     b.onclick = () => {
       const k = +b.dataset.k;
       picked = picked === k ? null : k;
       box.querySelectorAll('.task').forEach((x) => x.classList.toggle('on', +x.dataset.k === picked));
-      moodBox.hidden = !(check && picked !== null && options[picked].tag === 'somatic');
       $('il-go').disabled = picked === null;
-      $('il-go').textContent = picked === null ? 'Choose one to deal again' : 'Done · deal again';
+      $('il-go').textContent = picked === null ? 'Choose one' : 'I did it';
     };
   });
   $('il-go').disabled = true;
-  $('il-go').textContent = 'Choose one to deal again';
+  $('il-go').textContent = 'Choose one';
+
+  const finish = () => { $('interlude').hidden = true; openShuffle(); };
+
   $('il-go').onclick = () => {
     if (picked === null) return;
-    if (options[picked].kind === 'breath') game.stats.breaths++; else game.stats.tasks++;
+    const o = options[picked];
+    if (o.kind === 'breath') game.stats.breaths++; else game.stats.tasks++;
     game.saveStats();
-    if (check && options[picked].tag === 'somatic' && check.mood) {
+    if (!session.logged_in) { finish(); return; }
+
+    // Now, notice: the mood check, with the note started for you.
+    $('il-did').textContent = o.kind === 'other' ? 'Something else' : o.label;
+    const check = hub.moodCheck({ notePlaceholder: 'Optional note', onChange: (m) => { $('il-log').disabled = !m; } });
+    check.note = o.kind === 'other' ? 'Other: ' : `${o.label}: `;
+    $('il-mood').replaceChildren(check.node);
+    $('il-log').disabled = true;
+    $('il-log').onclick = () => {
+      if (!check.mood) return;
       hub.logInterstitial({ mood: check.mood, note: check.note }); // queued if SomaJewel can't be reached
-    }
-    $('interlude').hidden = true;
-    openShuffle();
+      finish();
+    };
+    $('il-skip').onclick = finish;
+    $('il-choose').hidden = true;
+    $('il-notice').hidden = false;
+    document.querySelector('#interlude .il-wrap').classList.add('noticing'); // just the practice and your body
+    $('interlude').scrollTop = 0;
   };
+
   const signin = $('il-signin');
   signin.hidden = !!session.logged_in || !session.login_url;
-  if (!signin.hidden) signin.innerHTML = `<a href="${escAttr(session.login_url)}">Sign in with SomaJewel</a> to save your games and log breaths as practice.`;
+  if (!signin.hidden) signin.innerHTML = `<a href="${escAttr(session.login_url)}">Sign in with SomaJewel</a> to save your games and log what you notice as practice.`;
   const s = game.stats;
   $('il-today').textContent = `All time · ${s.played} played · ${s.won} won · ${s.tasks} tiny things · ${s.breaths} breaths`;
   $('interlude').hidden = false;

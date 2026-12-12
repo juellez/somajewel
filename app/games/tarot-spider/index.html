@@ -116,11 +116,19 @@
     <div class="breath"><span></span><span></span><span></span><em id="breath-word">IN</em></div>
     <div class="mantra" id="il-mantra"></div>
     <p class="il-notice">Take one breath. Notice the little hit of having finished something in one sitting. Where do you feel it?</p>
-    <div class="kicker">ONE TINY THING BEFORE THE NEXT DEAL</div>
-    <div id="il-tasks"></div>
-    <div id="il-mood" hidden></div>
-    <p class="il-signin" id="il-signin" hidden></p>
-    <button class="primary" id="il-go" disabled>Choose one to deal again</button>
+    <div id="il-choose" class="il-step">
+      <div class="kicker">ONE TINY THING BEFORE THE NEXT DEAL</div>
+      <div id="il-tasks"></div>
+      <p class="il-signin" id="il-signin" hidden></p>
+      <button class="primary" id="il-go" disabled>Choose one</button>
+    </div>
+    <div id="il-notice" class="il-step" hidden>
+      <div class="kicker">NOW, NOTICE</div>
+      <h2 class="il-did" id="il-did"></h2>
+      <div id="il-mood"></div>
+      <button class="primary" id="il-log" disabled>Log it</button>
+      <button class="ghost" id="il-skip">Skip logging</button>
+    </div>
     <div class="sub center" id="il-today"></div>
   </div>
 </section>
