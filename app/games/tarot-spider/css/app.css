@@ -291,3 +291,4 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
    The bar's time and moves belong to a game, so they're hidden until the deal. */
 #shuffle { top: calc(48px + env(safe-area-inset-top)); padding-top: 24px; }
 body:has(#shuffle:not([hidden])) #meta { visibility: hidden; }
+.ghost:disabled { opacity: .45; cursor: default; }
