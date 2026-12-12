@@ -152,7 +152,8 @@ html { scroll-padding-top: 72px; }
 .band__ends { font-size: 0.75rem; opacity: 0.8; }
 .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0; font-size: 0.95rem; }
 .facts dt { color: var(--muted); white-space: nowrap; }
-.facts dd { margin: 0; text-align: right; }
+.facts dd { margin: 0; text-align: right; display: flex; flex-direction: column; }
+.facts dd small { color: var(--muted); font-size: 0.85rem; }
 .counters__note { margin: 8px 12px 0; text-align: center; font-size: 0.85rem; font-weight: 300; opacity: 0.92; }
 
 /* today's rituals, one per line */

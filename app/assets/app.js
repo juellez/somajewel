@@ -448,8 +448,9 @@
 
   /**
    * Today's slim band: days and reps on the left; on the right, the day the
-   * app counts as today and when it ends (the 3am day start). Streak and
-   * longest live on Progress.
+   * app counts as today. Between midnight and 3am the clock already shows the
+   * next date, so then it also says when today ends. Streak and longest live
+   * on Progress.
    */
   function todayBand() {
     const s = state.stats;
@@ -461,7 +462,9 @@
       el('div', { class: 'band__stats' }, stat(s.days, t('band.days')), stat(s.reps, t('band.reps'))),
       el('div', { class: 'band__day' },
         el('span', { class: 'band__date', text: date }),
-        el('span', { class: 'band__ends', text: t('band.ends', { time: state.day_start_label }) })));
+        clockDate(state.timezone) !== state.today
+          ? el('span', { class: 'band__ends', text: t('band.ends', { time: state.day_start_label }) })
+          : null));
   }
 
   /** Today's practices by name: "Centering ×3, Conscious Rest". */
@@ -899,6 +902,20 @@
     return tz.split('/').pop().replace(/_/g, ' ');
   }
 
+  /** "Saturday, 12/12/2026" in a time zone. */
+  function dateIn(tz) {
+    try {
+      return new Date().toLocaleDateString('en-US', { timeZone: tz, weekday: 'long', month: '2-digit', day: '2-digit', year: 'numeric' });
+    } catch (e) { return ''; }
+  }
+
+  /** The calendar date on the clock in a time zone, as Y-m-d. */
+  function clockDate(tz) {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    } catch (e) { return ''; }
+  }
+
   function timeIn(tz) {
     try {
       return new Date().toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' });
@@ -960,8 +977,10 @@
   function settingsView() {
     // Time zone: follows this device, shown for reference (not a choice).
     const facts = el('dl', { class: 'facts' },
-      el('dt', { text: t('settings.tz_zone') }), el('dd', { text: `${zoneName(state.timezone)} (${state.timezone.replace(/_/g, ' ')})` }),
-      el('dt', { text: t('settings.tz_now') }), el('dd', { text: timeIn(state.timezone) }),
+      el('dt', { text: t('settings.tz_zone') }),
+      el('dd', {}, el('span', { text: zoneName(state.timezone) }), el('small', { text: state.timezone.replace(/_/g, ' ') })),
+      el('dt', { text: t('settings.tz_now') }),
+      el('dd', {}, el('span', { text: dateIn(state.timezone) }), el('small', { text: timeIn(state.timezone) })),
       el('dt', { text: t('settings.tz_day_start') }), el('dd', { text: state.day_start_label }),
       el('dt', { text: t('settings.tz_yesterday') }), el('dd', { text: state.grace.until }));
 
