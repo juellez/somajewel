@@ -524,7 +524,8 @@
           el('span', { class: 'log__what' },
             el('span', { text: i.skill || titles[i.type] || i.title }),
             i.mood ? el('span', { class: 'log__mood', text: ` · ${i.mood.label}` }) : null,
-            declarationTag(i.decl_short)),
+            declarationTag(i.decl_short),
+            i.source ? el('span', { class: 'source-tag', text: i.source }) : null),
           i.summary || i.note ? el('span', { class: 'log__note', text: [i.summary, i.note].filter(Boolean).join(' · ') }) : null)))));
   }
 
@@ -608,7 +609,7 @@
 
     // Pick up where you left off: a draft's choices, if they still exist.
     const d = practiceDraft;
-    const shown = state.skills.filter((s) => !s.hidden);
+    const shown = state.skills.filter((s) => !s.hidden && !s.machine); // games log the "machine" ones
     const decl = declarationChoices({
       selected: state.declarations.some((x) => x.id === d.decl) ? d.decl : defaultDeclaration(),
       onChange: update,
@@ -1055,6 +1056,32 @@
     return m ? decodeURIComponent(m[1]) : '';
   }
 
+  /**
+   * Games you can play with your SomaJewel account. Each opens in a new
+   * window, where it can be saved to the Home Screen on its own. Your
+   * account works in all of them; what's shown is when you last practiced there.
+   */
+  function gamesCard() {
+    const games = state.games || [];
+    if (!games.length) return null;
+    const g = state.ui.games;
+    return section({
+      eyebrow: g.title,
+      body: [
+        el('p', { class: 'card__body', text: g.body }),
+        el('ul', { class: 'games' }, games.map((game) => el('li', {},
+          el('a', { class: 'game', href: game.url, target: '_blank', rel: 'noopener' },
+            el('span', { class: 'game__icon' }, icon(game.icon)),
+            el('span', { class: 'game__text' },
+              el('span', { class: 'game__name', text: game.name }),
+              el('span', { class: 'game__desc', text: game.description }),
+              el('span', { class: `game__last ${game.last ? 'is-played' : ''}` },
+                game.last ? t('games.last', { date: shortDate(game.last) }) : g.not_yet)),
+            el('span', { class: 'game__open', 'aria-label': g.opens_new }, icon('arrow-right')))))),
+      ],
+    });
+  }
+
   function settingsView() {
     // Time zone: follows this device, shown for reference (not a choice).
     const facts = el('dl', { class: 'facts' },
@@ -1113,6 +1140,7 @@
         body: el('a', { class: 'settings-link', href: '#practices' },
           el('span', { class: 'card__body', text: t('practices.settings_body') }), icon('arrow-right')),
       }),
+      gamesCard(),
       section({
         eyebrow: t('community.settings_link'),
         body: el('a', { class: 'settings-link', href: '#community' },
@@ -1218,8 +1246,9 @@
       try { localStorage.setItem('sj_practice_intro', intro.open ? 'open' : 'closed'); } catch (e) { /* ignore */ }
     });
 
-    const shown = state.skills.filter((s) => !s.hidden).length;
-    const rows = state.skills.map((s) => {
+    const yours = state.skills.filter((s) => !s.machine); // Interstitial is logged by games only
+    const shown = yours.filter((s) => !s.hidden).length;
+    const rows = yours.map((s) => {
       const isOpen = openPractice === s.key;
       const reps = s.count === 1 ? t('practices.one_rep') : t('practices.reps', { n: s.count });
       const renamed = !s.custom && s.title !== s.base_title;
@@ -1413,8 +1442,8 @@
 
     const rituals = Object.entries(state.rituals).map(([type, r]) =>
       tile({ label: t(`checklist.${type}`), time: t(`progress.time_${type}`), r: r.ring, today: state.today_counts[type] }));
-    // Practices on your card, plus hidden ones you've already practiced.
-    const skills = state.skills.filter((s) => !s.hidden || s.count > 0).map((s) =>
+    // Practices on your card, plus hidden ones (and games' Interstitials) you've already practiced.
+    const skills = state.skills.filter((s) => (!s.hidden && !s.machine) || s.count > 0).map((s) =>
       tile({ label: s.title, r: s.ring, count: s.count, today: state.today_skills[s.key] }));
 
     // Each declaration with the practices done under it (this declaration only).
@@ -1613,7 +1642,7 @@
     }
     const practices = [...groups.values()].map((g) => el('div', { class: 'daylog__group' },
       g.text ? el('p', { class: 'daylog__decl', text: g.text }) : null,
-      g.reps.map((r) => row(r.skill || r.title, r, quote(r.note)))));
+      g.reps.map((r) => row(r.source ? `${r.skill || r.title} · ${r.source}` : (r.skill || r.title), r, quote(r.note)))));
 
     const section = (label, body) => (body.length
       ? el('div', { class: 'daylog__section' }, el('h3', { class: 'daylog__heading', text: label }), body)

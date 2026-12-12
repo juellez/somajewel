@@ -43,6 +43,10 @@ return [
         ['key' => 'mutual-connection',             'title' => 'Hand on Heart',             'description' => 'Mutual Connection with Self, Spirit, or another person.'],
         ['key' => 'relational',             'title' => 'Relational',             'description' => 'Centered request or yes/no/maybe. Any practice for the sake of building your capacity to be in Right Relation with self and others.'],
         ['key' => 'prayer',             'title' => 'Prayer',             'description' => 'Daily prayer, devotions, intentions.'],
+        // Logged only by games, in the moment (e.g. a breath between rounds of
+        // Tarot Spider). 'machine': never offered on the practice card or the
+        // Practices screen, and can't be renamed or hidden.
+        ['key' => 'interstitial',   'title' => 'Interstitial',   'description' => 'A short somatic practice done in the moment, inside a game.', 'machine' => true],
     ],
 
     'clearing' => [
@@ -143,6 +147,15 @@ return [
         ],
 
         // The plum counter card (Today and Progress).
+        // Settings: the games you can play with your account.
+        'games' => [
+            'title'     => 'Games',
+            'body'      => 'Games that use your SomaJewel account. Practices you do in them count here. Each opens in a new window you can save to your Home Screen.',
+            'last'      => 'Last practice {date}',
+            'not_yet'   => 'No practice logged yet',
+            'opens_new' => 'Opens in a new window',
+        ],
+
         // Today's list of what's been logged.
         'today_log' => [
             'title' => 'Today so far',
@@ -203,7 +216,7 @@ return [
             'declaration'       => 'Declaration',
             'new_declaration'   => 'New',
             'skill'             => 'What are you practicing?',
-            'mood'              => 'Mood check: What do you notice in your body now and how would you describe that in one word (or a few)?',
+            'mood'              => 'Mood check: Take a moment to notice what\'s alive for you now, in your body, after completing your intentional practice. How would you describe it in one word (or a few)?',
             'note'              => 'Optional note',
             'save'              => 'Log practice',
         ],

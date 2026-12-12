@@ -292,6 +292,7 @@ function usp_build_state(int $user_id): array
         'max_declarations' => USP_MAX_DECLARATIONS,
         'short_name_max'   => USP_SHORT_NAME_MAX,
         'last_declaration' => $last_declaration ?: null,
+        'games'            => usp_games_for($user_id),
         'rituals'          => $rituals,
         'clearing'         => $content['clearing'],
         'gratitude'        => $content['gratitude'],

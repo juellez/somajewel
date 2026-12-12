@@ -1,0 +1,28 @@
+/* SomaJewel's mood check, for games (see hub.js). A game can set these
+   variables to fit its own colors; the defaults match SomaJewel. */
+.sjm {
+  --sjm-text: #f6eaf0;
+  --sjm-muted: #bba3b0;
+  --sjm-surface: #2a1621;
+  --sjm-line: #43283a;
+  --sjm-icon: #e0567e;
+  --sjm-chosen: #4fd1c3;
+  display: grid;
+  gap: 10px;
+}
+.sjm__prompt { margin: 0; font-weight: 500; color: var(--sjm-text); }
+.sjm__moods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 440px; }
+.sjm__mood {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  min-height: 64px; padding: 8px 2px; border-radius: 12px;
+  border: 1px solid var(--sjm-line); background: var(--sjm-surface); color: var(--sjm-text);
+  font: inherit; cursor: pointer;
+}
+.sjm__icon { width: 1.45rem; height: 1.45rem; fill: currentColor; color: var(--sjm-icon); --icon-tint: 0.2; }
+.sjm__label { font-size: 0.72rem; color: var(--sjm-muted); max-width: 100%; overflow-wrap: normal; hyphens: auto; }
+.sjm__mood[aria-checked="true"] { border-color: var(--sjm-chosen); box-shadow: inset 0 0 0 1px var(--sjm-chosen); }
+.sjm__mood[aria-checked="true"] .sjm__label { color: var(--sjm-text); }
+.sjm__note {
+  width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--sjm-line);
+  background: var(--sjm-surface); color: var(--sjm-text); font: inherit; font-size: 16px; padding: 10px 12px; resize: vertical;
+}

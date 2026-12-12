@@ -87,6 +87,12 @@ Database tables (`{prefix}usp_*`) are created automatically on first visit.
   cutoff (read-only), week start (Sunday or Monday), and beta switches for the
   app name and icon style.
   Practices, Community sharing and Feedback open from Settings.
+- **Games ("expansion packs"):** each lives in `games/<folder>/` with a
+  `game.json`, signs in with the same account, keeps its own tables, and logs
+  somatic practices done in it as **Interstitial** practices (a "machine"
+  practice: counted like any other, never offered on the practice card). See
+  [games/README.md](games/README.md).
+- **Login renews on use:** each visit pushes the login back out to 14 days.
 - **Screens stack like a native app:** a screen opened on top of another
   (e.g. Edit practices from Today) leads back to it by name ("← Today",
   "← Settings") and returns you where you were scrolled. What you'd picked on

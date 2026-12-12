@@ -73,7 +73,7 @@ function usp_history_day(int $user_id, string $date): ?array
     }
 
     $rows = $wpdb->get_results($wpdb->prepare(
-        'SELECT e.type, e.skill_key, e.mood, e.answers, e.note, e.declaration_id, e.created_at, d.text AS declaration, d.short_name AS decl_short
+        'SELECT e.type, e.skill_key, e.mood, e.answers, e.note, e.declaration_id, e.created_at, e.source, d.text AS declaration, d.short_name AS decl_short
          FROM ' . usp_table('entries') . ' e
          LEFT JOIN ' . usp_table('declarations') . ' d ON d.id = e.declaration_id AND d.user_id = e.user_id
          WHERE e.user_id = %d AND e.entry_date = %s
@@ -119,6 +119,8 @@ function usp_history_day(int $user_id, string $date): ?array
             'mood'        => $mood ? ['key' => $row['mood'], 'icon' => $mood['icon'], 'label' => $mood['label']] : null,
             'summary'     => usp_snippet($summary),
             'note'        => usp_snippet($row['note']),
+            // A game it came from (Interstitials), by name.
+            'source'      => $row['source'] ? (usp_games()[$row['source']]['name'] ?? $row['source']) : null,
             // When it was logged, in UTC (ISO 8601), for showing in your own time.
             'at'          => $row['created_at'] ? str_replace(' ', 'T', $row['created_at']) . 'Z' : null,
         ];

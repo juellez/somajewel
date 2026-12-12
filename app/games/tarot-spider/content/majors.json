@@ -1,0 +1,442 @@
+[
+ {
+  "n": 0,
+  "numeral": "0",
+  "name": "The Fool",
+  "short": "FOOL",
+  "keywords": "BEGINNINGS · TRUST · LEAP",
+  "meaning": "A fresh start is already underway, or asking to begin. The freedom that comes from saying yes to the unknown.",
+  "prompt": "What would you begin if you didn't need to know how it ends?",
+  "positions": {
+   "present": "A fresh start is already underway, or asking to begin.",
+   "unfolding": "Trust the step before you can see the ground. Advice: travel light.",
+   "leads": "The freedom that comes from saying yes to the unknown."
+  },
+  "prompts": {
+   "present": "What would you begin if you didn't need to know how it ends?",
+   "unfolding": "What would you begin if you didn't need to know how it ends?",
+   "leads": "What would you begin if you didn't need to know how it ends?"
+  },
+  "image": ""
+ },
+ {
+  "n": 1,
+  "numeral": "I",
+  "name": "The Magician",
+  "short": "MAGICIAN",
+  "keywords": "WILL · SKILL · FOCUS",
+  "meaning": "You already hold the tools you need. Something real, made from will and skill.",
+  "prompt": "What tool or skill are you underusing?",
+  "positions": {
+   "present": "You already hold the tools you need.",
+   "unfolding": "Focus is gathering. Advice: name one intention and act on it.",
+   "leads": "Something real, made from will and skill."
+  },
+  "prompts": {
+   "present": "What tool or skill are you underusing?",
+   "unfolding": "What tool or skill are you underusing?",
+   "leads": "What tool or skill are you underusing?"
+  },
+  "image": ""
+ },
+ {
+  "n": 2,
+  "numeral": "II",
+  "name": "The High Priestess",
+  "short": "PRIESTESS",
+  "keywords": "INTUITION · STILLNESS · THE UNSEEN",
+  "meaning": "Something you sense but can't yet prove. Deeper trust in your own knowing.",
+  "prompt": "What do you already know but haven't said out loud?",
+  "positions": {
+   "present": "Something you sense but can't yet prove.",
+   "unfolding": "Answers are forming below the surface. Advice: get quiet and listen.",
+   "leads": "Deeper trust in your own knowing."
+  },
+  "prompts": {
+   "present": "What do you already know but haven't said out loud?",
+   "unfolding": "What do you already know but haven't said out loud?",
+   "leads": "What do you already know but haven't said out loud?"
+  },
+  "image": ""
+ },
+ {
+  "n": 3,
+  "numeral": "III",
+  "name": "The Empress",
+  "short": "EMPRESS",
+  "keywords": "ABUNDANCE · NURTURE · SENSES",
+  "meaning": "Abundance and care are around you, maybe unnoticed. Something that ripens because it was cared for.",
+  "prompt": "What in your life is asking to be nourished?",
+  "positions": {
+   "present": "Abundance and care are around you, maybe unnoticed.",
+   "unfolding": "Growth needs tending. Advice: nourish your body and senses.",
+   "leads": "Something that ripens because it was cared for."
+  },
+  "prompts": {
+   "present": "What in your life is asking to be nourished?",
+   "unfolding": "What in your life is asking to be nourished?",
+   "leads": "What in your life is asking to be nourished?"
+  },
+  "image": ""
+ },
+ {
+  "n": 4,
+  "numeral": "IV",
+  "name": "The Emperor",
+  "short": "EMPEROR",
+  "keywords": "STRUCTURE · BOUNDARIES · AUTHORITY",
+  "meaning": "Structure, rules or authority are shaping things. Stability you can lean on.",
+  "prompt": "Where would a clear boundary help?",
+  "positions": {
+   "present": "Structure, rules or authority are shaping things.",
+   "unfolding": "Order is being built. Advice: set one clear boundary.",
+   "leads": "Stability you can lean on."
+  },
+  "prompts": {
+   "present": "Where would a clear boundary help?",
+   "unfolding": "Where would a clear boundary help?",
+   "leads": "Where would a clear boundary help?"
+  },
+  "image": ""
+ },
+ {
+  "n": 5,
+  "numeral": "V",
+  "name": "The Hierophant",
+  "short": "HIEROPHANT",
+  "keywords": "TRADITION · TEACHING · BELONGING",
+  "meaning": "Tradition, teachers or expectations are in the room. Belonging to something with roots.",
+  "prompt": "Whose teachings do you follow, and do they still fit?",
+  "positions": {
+   "present": "Tradition, teachers or expectations are in the room.",
+   "unfolding": "Learning through form. Advice: seek wise guidance, then test it.",
+   "leads": "Belonging to something with roots."
+  },
+  "prompts": {
+   "present": "Whose teachings do you follow, and do they still fit?",
+   "unfolding": "Whose teachings do you follow, and do they still fit?",
+   "leads": "Whose teachings do you follow, and do they still fit?"
+  },
+  "image": ""
+ },
+ {
+  "n": 6,
+  "numeral": "VI",
+  "name": "The Lovers",
+  "short": "LOVERS",
+  "keywords": "CHOICE · UNION · VALUES",
+  "meaning": "A choice or relationship is asking for honesty. A union aligned with who you are.",
+  "prompt": "What choice would honor your values?",
+  "positions": {
+   "present": "A choice or relationship is asking for honesty.",
+   "unfolding": "Values are coming clear. Advice: choose what you'd stand behind.",
+   "leads": "A union aligned with who you are."
+  },
+  "prompts": {
+   "present": "What choice would honor your values?",
+   "unfolding": "What choice would honor your values?",
+   "leads": "What choice would honor your values?"
+  },
+  "image": ""
+ },
+ {
+  "n": 7,
+  "numeral": "VII",
+  "name": "The Chariot",
+  "short": "CHARIOT",
+  "keywords": "DIRECTION · DRIVE · RESOLVE",
+  "meaning": "Momentum and willpower are already in motion. Arrival through steady direction.",
+  "prompt": "Which direction are you actually steering?",
+  "positions": {
+   "present": "Momentum and willpower are already in motion.",
+   "unfolding": "Opposing pulls need steering. Advice: hold the reins, not the whip.",
+   "leads": "Arrival through steady direction."
+  },
+  "prompts": {
+   "present": "Which direction are you actually steering?",
+   "unfolding": "Which direction are you actually steering?",
+   "leads": "Which direction are you actually steering?"
+  },
+  "image": ""
+ },
+ {
+  "n": 8,
+  "numeral": "VIII",
+  "name": "Strength",
+  "short": "STRENGTH",
+  "keywords": "GENTLE COURAGE · PATIENCE · SELF-TRUST",
+  "meaning": "Gentle courage is already here. Self-trust earned through kindness.",
+  "prompt": "Where could softness be the strong move?",
+  "positions": {
+   "present": "Gentle courage is already here.",
+   "unfolding": "Something wild asks for patience. Advice: soften instead of force.",
+   "leads": "Self-trust earned through kindness."
+  },
+  "prompts": {
+   "present": "Where could softness be the strong move?",
+   "unfolding": "Where could softness be the strong move?",
+   "leads": "Where could softness be the strong move?"
+  },
+  "image": ""
+ },
+ {
+  "n": 9,
+  "numeral": "IX",
+  "name": "The Hermit",
+  "short": "HERMIT",
+  "keywords": "SOLITUDE · INNER LIGHT · WISDOM",
+  "meaning": "A pull toward solitude or reflection. Wisdom you can share because you found it yourself.",
+  "prompt": "What becomes clear when you step back?",
+  "positions": {
+   "present": "A pull toward solitude or reflection.",
+   "unfolding": "Your inner light is guiding. Advice: step back to see clearly.",
+   "leads": "Wisdom you can share because you found it yourself."
+  },
+  "prompts": {
+   "present": "What becomes clear when you step back?",
+   "unfolding": "What becomes clear when you step back?",
+   "leads": "What becomes clear when you step back?"
+  },
+  "image": ""
+ },
+ {
+  "n": 10,
+  "numeral": "X",
+  "name": "Wheel of Fortune",
+  "short": "WHEEL",
+  "keywords": "CYCLES · CHANGE · TIMING",
+  "meaning": "A cycle is turning; circumstances are shifting. A new chapter the change makes possible.",
+  "prompt": "What's changing that you could flow with?",
+  "positions": {
+   "present": "A cycle is turning; circumstances are shifting.",
+   "unfolding": "Timing is at play. Advice: move with the turn, not against it.",
+   "leads": "A new chapter the change makes possible."
+  },
+  "prompts": {
+   "present": "What's changing that you could flow with?",
+   "unfolding": "What's changing that you could flow with?",
+   "leads": "What's changing that you could flow with?"
+  },
+  "image": ""
+ },
+ {
+  "n": 11,
+  "numeral": "XI",
+  "name": "Justice",
+  "short": "JUSTICE",
+  "keywords": "TRUTH · FAIRNESS · CONSEQUENCE",
+  "meaning": "Truth and consequences are on the table. Balance restored by fair action.",
+  "prompt": "Where are you being asked to be honest?",
+  "positions": {
+   "present": "Truth and consequences are on the table.",
+   "unfolding": "Things are being weighed. Advice: be honest, especially with yourself.",
+   "leads": "Balance restored by fair action."
+  },
+  "prompts": {
+   "present": "Where are you being asked to be honest?",
+   "unfolding": "Where are you being asked to be honest?",
+   "leads": "Where are you being asked to be honest?"
+  },
+  "image": ""
+ },
+ {
+  "n": 12,
+  "numeral": "XII",
+  "name": "The Hanged One",
+  "short": "HANGED",
+  "keywords": "PAUSE · SURRENDER · NEW VIEW",
+  "meaning": "A pause, a stall, or a stretch of waiting. Insight that only came from stopping.",
+  "prompt": "What looks different when you stop pushing?",
+  "positions": {
+   "present": "A pause, a stall, or a stretch of waiting.",
+   "unfolding": "A new view is forming. Advice: let go of the old angle.",
+   "leads": "Insight that only came from stopping."
+  },
+  "prompts": {
+   "present": "What looks different when you stop pushing?",
+   "unfolding": "What looks different when you stop pushing?",
+   "leads": "What looks different when you stop pushing?"
+  },
+  "image": ""
+ },
+ {
+  "n": 13,
+  "numeral": "XIII",
+  "name": "Death",
+  "short": "DEATH",
+  "keywords": "ENDINGS · RELEASE · TRANSFORMATION",
+  "meaning": "Something is ending, or has ended. Room for what's next.",
+  "prompt": "What's ready to end?",
+  "positions": {
+   "present": "Something is ending, or has ended.",
+   "unfolding": "Release is in progress. Advice: let it go all the way.",
+   "leads": "Room for what's next."
+  },
+  "prompts": {
+   "present": "What's ready to end?",
+   "unfolding": "What's ready to end?",
+   "leads": "What's ready to end?"
+  },
+  "image": ""
+ },
+ {
+  "n": 14,
+  "numeral": "XIV",
+  "name": "Temperance",
+  "short": "TEMPER­ANCE",
+  "keywords": "BALANCE · BLENDING · MODERATION",
+  "meaning": "Opposites or demands that need balancing. A steadier, more integrated way.",
+  "prompt": "What needs a little more balance?",
+  "positions": {
+   "present": "Opposites or demands that need balancing.",
+   "unfolding": "Blending is happening slowly. Advice: mix, moderate, be patient.",
+   "leads": "A steadier, more integrated way."
+  },
+  "prompts": {
+   "present": "What needs a little more balance?",
+   "unfolding": "What needs a little more balance?",
+   "leads": "What needs a little more balance?"
+  },
+  "image": ""
+ },
+ {
+  "n": 15,
+  "numeral": "XV",
+  "name": "The Devil",
+  "short": "DEVIL",
+  "keywords": "ATTACHMENT · HABIT · SHADOW",
+  "meaning": "An attachment or habit holding more power than it should. Freedom found by naming what binds you.",
+  "prompt": "What are you getting from the habit that holds you?",
+  "positions": {
+   "present": "An attachment or habit holding more power than it should.",
+   "unfolding": "The chain is visible now. Advice: notice the payoff and the cost.",
+   "leads": "Freedom found by naming what binds you."
+  },
+  "prompts": {
+   "present": "What are you getting from the habit that holds you?",
+   "unfolding": "What are you getting from the habit that holds you?",
+   "leads": "What are you getting from the habit that holds you?"
+  },
+  "image": ""
+ },
+ {
+  "n": 16,
+  "numeral": "XVI",
+  "name": "The Tower",
+  "short": "TOWER",
+  "keywords": "UPHEAVAL · REVELATION · BREAKTHROUGH",
+  "meaning": "A sudden shake-up, or a truth breaking through. Clear ground to build on honestly.",
+  "prompt": "What truth is breaking through?",
+  "positions": {
+   "present": "A sudden shake-up, or a truth breaking through.",
+   "unfolding": "Old structures are falling. Advice: don't prop up what's crumbling.",
+   "leads": "Clear ground to build on honestly."
+  },
+  "prompts": {
+   "present": "What truth is breaking through?",
+   "unfolding": "What truth is breaking through?",
+   "leads": "What truth is breaking through?"
+  },
+  "image": ""
+ },
+ {
+  "n": 17,
+  "numeral": "XVII",
+  "name": "The Star",
+  "short": "STAR",
+  "keywords": "HOPE · RENEWAL · QUIET FAITH",
+  "meaning": "Hope after a hard stretch. Renewal, and a clearer sense of purpose.",
+  "prompt": "What is quietly restoring you right now?",
+  "positions": {
+   "present": "Hope after a hard stretch.",
+   "unfolding": "Restoration is quietly happening. Advice: rest and keep faith.",
+   "leads": "Renewal, and a clearer sense of purpose."
+  },
+  "prompts": {
+   "present": "What is quietly restoring you right now?",
+   "unfolding": "What is quietly restoring you right now?",
+   "leads": "What is quietly restoring you right now?"
+  },
+  "image": ""
+ },
+ {
+  "n": 18,
+  "numeral": "XVIII",
+  "name": "The Moon",
+  "short": "MOON",
+  "keywords": "DREAMS · UNCERTAINTY · THE UNCONSCIOUS",
+  "meaning": "Uncertainty, dreams, or mixed signals. Trust in your inner compass through the dark.",
+  "prompt": "What feeling are you following without proof?",
+  "positions": {
+   "present": "Uncertainty, dreams, or mixed signals.",
+   "unfolding": "Not everything is clear yet. Advice: feel your way; don't force answers.",
+   "leads": "Trust in your inner compass through the dark."
+  },
+  "prompts": {
+   "present": "What feeling are you following without proof?",
+   "unfolding": "What feeling are you following without proof?",
+   "leads": "What feeling are you following without proof?"
+  },
+  "image": ""
+ },
+ {
+  "n": 19,
+  "numeral": "XIX",
+  "name": "The Sun",
+  "short": "SUN",
+  "keywords": "JOY · VITALITY · CLARITY",
+  "meaning": "Warmth, joy or success is close. Clarity and simple happiness.",
+  "prompt": "Where can you let yourself shine?",
+  "positions": {
+   "present": "Warmth, joy or success is close.",
+   "unfolding": "Vitality is growing. Advice: let yourself be seen.",
+   "leads": "Clarity and simple happiness."
+  },
+  "prompts": {
+   "present": "Where can you let yourself shine?",
+   "unfolding": "Where can you let yourself shine?",
+   "leads": "Where can you let yourself shine?"
+  },
+  "image": ""
+ },
+ {
+  "n": 20,
+  "numeral": "XX",
+  "name": "Judgement",
+  "short": "JUDGE­MENT",
+  "keywords": "AWAKENING · RECKONING · CALLING",
+  "meaning": "A call to wake up or reckon with something. A renewed self, forgiven and freed.",
+  "prompt": "What is calling you forward?",
+  "positions": {
+   "present": "A call to wake up or reckon with something.",
+   "unfolding": "Old patterns are under review. Advice: answer the call.",
+   "leads": "A renewed self, forgiven and freed."
+  },
+  "prompts": {
+   "present": "What is calling you forward?",
+   "unfolding": "What is calling you forward?",
+   "leads": "What is calling you forward?"
+  },
+  "image": ""
+ },
+ {
+  "n": 21,
+  "numeral": "XXI",
+  "name": "The World",
+  "short": "WORLD",
+  "keywords": "COMPLETION · WHOLENESS · ARRIVAL",
+  "meaning": "Something is nearly or already complete. Wholeness, and readiness for the next journey.",
+  "prompt": "What are you ready to complete?",
+  "positions": {
+   "present": "Something is nearly or already complete.",
+   "unfolding": "Integration is happening. Advice: honor the full circle.",
+   "leads": "Wholeness, and readiness for the next journey."
+  },
+  "prompts": {
+   "present": "What are you ready to complete?",
+   "unfolding": "What are you ready to complete?",
+   "leads": "What are you ready to complete?"
+  },
+  "image": ""
+ }
+]

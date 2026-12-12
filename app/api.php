@@ -17,7 +17,12 @@
  *   GET  api.php?action=history_month&month=Y-m   → entry counts per day
  *   GET  api.php?action=history_day&date=Y-m-d    → summaries of that day's entries
  *   GET  api.php?action=history_weekly            → past weekly reflections
- * Requires a WordPress login and the X-USP-Nonce header. The app also sends
+ *
+ *   For games (see lib/games.php):
+ *   GET  api.php?action=session              → { logged_in, name?, nonce?, login_url, moods }  (no login needed)
+ *   POST api.php?action=interstitial         → { source, at, id, mood, note? }
+ *
+ * Everything but session requires a WordPress login and the X-USP-Nonce header. The app also sends
  * X-USP-Timezone (the device's zone), which practice days follow.
  */
 
@@ -33,6 +38,11 @@ function usp_json(array $data, int $status = 200): never
     exit;
 }
 
+// A game asks first whether you're signed in, so this one needs no login.
+if (($_GET['action'] ?? '') === 'session' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+    usp_json(usp_game_session());
+}
+
 if (!is_user_logged_in()) {
     usp_json(['error' => 'not_logged_in'], 401);
 }
@@ -40,6 +50,8 @@ if (!is_user_logged_in()) {
 if (!wp_verify_nonce($_SERVER['HTTP_X_USP_NONCE'] ?? '', 'usp_api')) {
     usp_json(['error' => 'bad_nonce'], 403);
 }
+
+usp_renew_login(); // two weeks from your last visit, not your first
 
 $user_id = get_current_user_id();
 $action  = $_GET['action'] ?? '';
@@ -66,6 +78,10 @@ switch ("$method $action") {
     case 'POST declaration':
         $error = usp_save_declaration($user_id, (int) ($input['id'] ?? 0) ?: null, (string) ($input['text'] ?? ''));
         $error ? usp_json(['error' => $error], 400) : usp_json(['state' => usp_build_state($user_id)]);
+
+    case 'POST interstitial':
+        $result = usp_log_interstitial($user_id, $input);
+        isset($result['error']) ? usp_json($result, 400) : usp_json($result);
 
     case 'POST declaration_short_name':
         $error = usp_save_declaration_short_name($user_id, (int) ($input['id'] ?? 0), (string) ($input['short_name'] ?? ''));
