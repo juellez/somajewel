@@ -7,8 +7,12 @@ the app.
 Each game folder has a `game.json`:
 
 ```json
-{ "name": "Tarot Spider", "description": "…", "table_prefix": "ts" }
+{ "name": "Tarot Spider", "description": "…", "table_prefix": "ts", "icon": "sparkle" }
 ```
+
+`icon` is a name from `assets/icons.svg` (default `sparkle`). Games are
+listed in SomaJewel's Settings, each opening in a new window, with when you
+last practiced there.
 
 The folder name is the game's id (lowercase letters, digits and dashes). It's
 what Interstitials record as their `source`.

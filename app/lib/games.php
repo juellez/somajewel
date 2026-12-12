@@ -40,6 +40,7 @@ function usp_games(): array
             'name'         => (string) $meta['name'],
             'description'  => (string) ($meta['description'] ?? ''),
             'table_prefix' => preg_replace('/[^a-z0-9]/', '', (string) ($meta['table_prefix'] ?? '')),
+            'icon'         => preg_replace('/[^a-z0-9-]/', '', (string) ($meta['icon'] ?? '')) ?: 'sparkle', // from assets/icons.svg
         ];
     }
     return $games;
@@ -167,4 +168,31 @@ function usp_log_interstitial(int $user_id, array $in): array
     }
     usp_streak_stats($user_id); // refresh the cached streak on the profile
     return ['date' => $date, 'duplicate' => false, 'first_of_day' => $first];
+}
+
+/**
+ * The games, for Settings: name, description, icon, link, and when you last
+ * practiced there (your latest Interstitial from it), or null.
+ */
+function usp_games_for(int $user_id): array
+{
+    global $wpdb;
+
+    $last = [];
+    foreach ($wpdb->get_results($wpdb->prepare(
+        'SELECT source, MAX(entry_date) AS last FROM ' . usp_table('entries') . '
+         WHERE user_id = %d AND source IS NOT NULL GROUP BY source',
+        $user_id
+    ), ARRAY_A) ?: [] as $row) {
+        $last[$row['source']] = $row['last'];
+    }
+
+    return array_values(array_map(fn ($g) => [
+        'id'          => $g['id'],
+        'name'        => $g['name'],
+        'description' => $g['description'],
+        'icon'        => $g['icon'],
+        'url'         => 'games/' . $g['id'] . '/',
+        'last'        => $last[$g['id']] ?? null,
+    ], usp_games()));
 }

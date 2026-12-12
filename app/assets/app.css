@@ -150,6 +150,16 @@ html { scroll-padding-top: 72px; }
 .band__day { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .band__date { font-size: 0.95rem; }
 .band__ends { font-size: 0.75rem; opacity: 0.8; }
+.games { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.game { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); text-decoration: none; }
+.game:hover, .game:focus-visible { border-color: var(--rasp); }
+.game__icon { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--rasp-soft); color: var(--rasp-text); font-size: 1.4rem; }
+.game__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.game__name { font-size: 1.05rem; }
+.game__desc { font-size: 0.85rem; color: var(--muted); font-weight: 300; }
+.game__last { font-size: 0.8rem; color: var(--muted); }
+.game__last.is-played { color: var(--teal); }
+.game__open { flex: none; align-self: center; color: var(--rasp); }
 .log { display: grid; gap: 4px; margin-top: 6px; }
 .log__head { display: flex; align-items: baseline; justify-content: space-between; }
 .log__title { margin: 0; font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
