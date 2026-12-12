@@ -59,6 +59,26 @@
   }
 
   /** Teal badge for today's count. */
+  /** "7:42 am": when something was logged (UTC ISO), in your time zone. */
+  function loggedAt(iso) {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleTimeString('en-US', { timeZone: state.timezone, hour: 'numeric', minute: '2-digit' })
+        .replace(/\s?([AP])M$/, (m, x) => ` ${x.toLowerCase()}m`);
+    } catch (e) { return ''; }
+  }
+
+  /** When today's clearing or gratitude was logged, e.g. "7:42 am". */
+  function loggedTime(type) {
+    const item = (state.today_log || []).find((i) => i.type === type);
+    return item ? loggedAt(item.at) : '';
+  }
+
+  /** A card's done mark: a check, then the time or the count. */
+  function doneMark(text) {
+    return [icon('check'), ` ${text}`];
+  }
+
   function todayBadge(n) {
     return el('span', { class: 'today-badge', text: String(n) });
   }
@@ -467,49 +487,45 @@
           : null));
   }
 
-  /** Today's practices by name: "Centering ×3, Conscious Rest". */
-  function practicedToday() {
-    return state.skills
-      .filter((s) => state.today_skills[s.key])
-      .map((s) => (state.today_skills[s.key] > 1 ? `${s.title} ×${state.today_skills[s.key]}` : s.title))
-      .join(', ');
-  }
-
   /** Weekly questions answered so far. */
   function weeklyAnswered() {
     return state.weekly ? state.weekly.questions.filter((q) => q.response.trim()).length : 0;
   }
 
   /**
-   * Today's three rituals, one per line, with the practices named. On the
-   * days set in content (checklist.weekly_days), a fourth line nudges toward
-   * the weekly reflection until something is answered.
+   * On the days set in content (checklist.weekly_days), a nudge toward the
+   * weekly reflection until something is answered.
    */
-  function ritualList() {
-    const c = state.today_counts;
-    const row = (name, done, detail) =>
-      el('li', { class: `ritual ${done ? 'is-done' : ''}` },
-        icon(done ? 'check' : 'circle'),
-        el('span', { text: name }),
-        detail ? el('span', { class: 'ritual__detail', text: detail }) : null
-      );
-
+  function weeklyNudge() {
     const days = (state.ui.checklist && state.ui.checklist.weekly_days) || [];
-    const nudge = state.weekly && !weeklyAnswered() && days.includes(weekday(state.today))
-      ? el('li', {},
-        el('a', { class: 'ritual ritual--weekly', href: '#reflect' },
-          icon('notebook'),
-          el('span', { text: t('checklist.weekly') }),
-          el('span', { class: 'ritual__detail', text: t('checklist.weekly_progress', { n: 0, total: state.weekly.questions.length }) }),
-          icon('arrow-right')))
-      : null;
+    if (!state.weekly || weeklyAnswered() || !days.includes(weekday(state.today))) return null;
+    return el('a', { class: 'ritual ritual--weekly', href: '#reflect' },
+      icon('notebook'),
+      el('span', { text: t('checklist.weekly') }),
+      el('span', { class: 'ritual__detail', text: t('checklist.weekly_progress', { n: 0, total: state.weekly.questions.length }) }),
+      icon('arrow-right'));
+  }
 
-    return el('ul', { class: 'rituals', 'aria-label': t('nav.today') },
-      row(t('checklist.clearing'), c.clearing),
-      row(t('checklist.practice'), c.practice, practicedToday()),
-      row(t('checklist.gratitude'), c.gratitude),
-      nudge
-    );
+  /**
+   * Today so far: everything logged today, in order, with the time, mood,
+   * the declaration's short name (if it has one) and the note.
+   */
+  function todayLog() {
+    const items = state.today_log || [];
+    if (!items.length) return null;
+    const titles = { clearing: state.clearing.title, gratitude: state.gratitude.title };
+    return el('section', { class: 'log', 'aria-label': t('today_log.title') },
+      el('div', { class: 'log__head' },
+        el('h2', { class: 'log__title', text: t('today_log.title') }),
+        el('span', { class: 'muted small', text: items.length === 1 ? t('today_log.one') : t('today_log.count', { n: items.length }) })),
+      el('ul', { class: 'log__list' }, items.map((i) => el('li', { class: 'log__item' },
+        el('span', { class: 'log__time', text: loggedAt(i.at) }),
+        el('span', { class: 'log__body' },
+          el('span', { class: 'log__what' },
+            el('span', { text: i.skill || titles[i.type] || i.title }),
+            i.mood ? el('span', { class: 'log__mood', text: ` · ${i.mood.label}` }) : null,
+            declarationTag(i.decl_short)),
+          i.summary || i.note ? el('span', { class: 'log__note', text: [i.summary, i.note].filter(Boolean).join(' · ') }) : null)))));
   }
 
   // ---------- morning clearing ----------
@@ -536,7 +552,7 @@
     return card('clearing', {
       eyebrow: t('clearing.eyebrow'),
       title: c.title,
-      done: state.today_counts.clearing ? [icon('check'), ` ${t('cards.done')}`] : '',
+      done: state.today_counts.clearing ? doneMark(loggedTime('clearing') || t('cards.done')) : '',
       body: [
         el('p', { class: 'card__body', text: c.intro }),
         logged ? el('p', { class: 'card__editing', text: t('cards.editing') }) : null,
@@ -565,7 +581,7 @@
     const meta = {
       eyebrow: t('practice.eyebrow'),
       title: t('practice.title'),
-      done: n ? [todayBadge(n), t('cards.today')] : '',
+      done: n ? doneMark(`×${n}`) : '',
     };
 
     if (!state.declarations.length) {
@@ -668,7 +684,7 @@
     return card('gratitude', {
       eyebrow: t('gratitude.eyebrow'),
       title: g.title,
-      done: state.today_counts.gratitude ? [icon('check'), ` ${t('cards.done')}`] : '',
+      done: state.today_counts.gratitude ? doneMark(loggedTime('gratitude') || t('cards.done')) : '',
       body: [
         el('p', { class: 'card__body', text: g.intro }),
         logged ? el('p', { class: 'card__editing', text: t('cards.editing') }) : null,
@@ -1675,10 +1691,11 @@
     return [
       el('h1', { class: 'top__greeting', text: greeting(state.user.name) }),
       todayBand(),
-      ritualList(),
+      weeklyNudge(),
       clearingCard(),
       practiceCard(),
       gratitudeCard(),
+      todayLog(),
     ];
   }
 
@@ -1763,7 +1780,6 @@
   api('state')
     .then((data) => {
       state = data;
-      openCards.add('practice'); // open on arrival: the main thing you come to do
       render(); // the state request already carried this device's zone (X-USP-Timezone)
     })
     .catch((err) => {

@@ -27,11 +27,14 @@ Database tables (`{prefix}usp_*`) are created automatically on first visit.
 - **Tabs:** Today, Progress, Reflect, and History along the bottom. At the
   top, the compass opens Declarations and the cog shows who's signed in, with
   Log Out.
-- **Today:** the counters (Days, Streak, Longest, Reps), a checklist of today's
-  rituals with the practices named ("Centering ×3"), then the rituals
-  themselves: morning clearing, practice (declaration + skill + mood check),
-  and evening gratitude. Any one of them counts for the day. The practice card
-  opens on arrival and stays open after logging, ready for the next rep. Each
+- **Today:** a slim band (Days and Reps, and the date the app counts as
+  today; streak and longest are on Progress), then the rituals: morning
+  clearing, practice (declaration + skill + mood check), and evening
+  gratitude, each closed until tapped, with a check and the time or count once
+  logged ("✓ 7:42 am", "✓ ×3"). Any one of them counts for the day. Below
+  them, "Today so far" lists everything logged today with its time (in your
+  zone), mood, declaration short name and note. The practice card stays open
+  after logging, ready for the next rep. Each
   skill shows a teal badge with today's reps and its running total. Conscious
   Rest is a skill, so choosing rest with intention counts too.
 - **Moods:** twelve, in a 4×3 grid, from lifted to settled to heavy. "Other"
@@ -134,7 +137,8 @@ entries), and keep words in `{braces}`, which the app fills in.
 | Tab names, top bar, settings menu, footer links | `'ui'` → `'nav'` |
 | Greetings | `'ui'` → `'greeting'` |
 | Counter labels and the line under them | `'ui'` → `'counters'` |
-| Today's checklist, and which days the weekly line shows | `'ui'` → `'checklist'` |
+| Which days the weekly reflection line shows on Today | `'ui'` → `'checklist'` |
+| Today so far | `'ui'` → `'today_log'` |
 | Card labels and buttons (clearing, practice, gratitude) | `'ui'` → `'clearing'`, `'practice'`, `'gratitude'` |
 | The Today / Yesterday choice | `'ui'` → `'when'` |
 | Reflect tab | `'ui'` → `'reflect'` |

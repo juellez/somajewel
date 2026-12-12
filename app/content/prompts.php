@@ -143,6 +143,13 @@ return [
         ],
 
         // The plum counter card (Today and Progress).
+        // Today's list of what's been logged.
+        'today_log' => [
+            'title' => 'Today so far',
+            'one'   => '1 logged',
+            'count' => '{n} logged',
+        ],
+
         // Today's slim band: days and reps, and the day the app counts as today.
         'band' => [
             'label' => 'Today',

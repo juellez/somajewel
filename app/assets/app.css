@@ -150,6 +150,16 @@ html { scroll-padding-top: 72px; }
 .band__day { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .band__date { font-size: 0.95rem; }
 .band__ends { font-size: 0.75rem; opacity: 0.8; }
+.log { display: grid; gap: 4px; margin-top: 6px; }
+.log__head { display: flex; align-items: baseline; justify-content: space-between; }
+.log__title { margin: 0; font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.log__list { list-style: none; margin: 0; padding: 0; }
+.log__item { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.log__time { font-size: 0.85rem; color: var(--muted); padding-top: 2px; white-space: nowrap; }
+.log__body { display: flex; flex-direction: column; gap: 2px; }
+.log__what .decl-tag { margin-left: 6px; }
+.log__mood { color: var(--rasp-text); }
+.log__note { font-size: 0.9rem; color: var(--muted); font-weight: 300; }
 .facts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; margin: 0; font-size: 0.95rem; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; text-align: right; display: flex; flex-direction: column; white-space: nowrap; }
