@@ -199,7 +199,7 @@ return [
             'save'    => 'I practiced gratitude',
         ],
 
-        // "Log this for Today | Yesterday", shown until noon.
+        // "Log this for Today | Yesterday", shown for the first 12 hours of the day (3am to 3pm).
         'when' => [
             'label'     => 'Log this for',
             'today'     => 'Today',
@@ -269,7 +269,7 @@ return [
             'beta_title'     => 'Beta',
             'beta_body'      => 'Try these out and tell me what you think in Share Feedback.',
             'timezone_title' => 'Time zone',
-            'timezone_body'  => 'Your practice day starts at midnight in this time zone, and the noon cutoff for logging yesterday follows it too.',
+            'timezone_body'  => 'Your practice day starts at {start} in this time zone. Until {until}, you can also log for yesterday.',
             'now'            => 'It\'s {time} there now.',
             'use_device'     => 'Use this device\'s time zone ({zone})',
             'save'           => 'Save',
@@ -501,7 +501,7 @@ return [
             'mood_required'        => 'Tap how you feel now.',
             'empty'                => 'Write something in at least one box.',
             'limit'                => 'You can hold up to {max} declarations. Retire one to add another.',
-            'grace_closed'         => 'It\'s past noon, so this can only be logged for today.',
+            'grace_closed'         => 'It\'s past {until}, so this can only be logged for today.',
             'already_logged'       => 'Yesterday already has this one. Log it for today instead.',
             'already_today'        => 'Today already has this one. Refresh to edit it.',
             'feedback_empty'       => 'Write a note or pick a name first.',

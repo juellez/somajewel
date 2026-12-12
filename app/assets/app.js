@@ -64,7 +64,7 @@
 
   /**
    * Screen text from content/prompts.php ('ui'), by dotted path, with
-   * {placeholders} filled in: t('counters.note_grace', { until: 'noon' }).
+   * {placeholders} filled in: t('counters.note_grace', { until: '3pm' }).
    */
   function t(path, vars = {}) {
     let value = state && state.ui;
@@ -102,7 +102,7 @@
 
   /** An API error code as a sentence, or the general "not saved". */
   function errorText(code) {
-    const text = t(`errors.${code}`, { max: state.max_declarations });
+    const text = t(`errors.${code}`, { max: state.max_declarations, until: state.grace.until });
     return text === `errors.${code}` ? t('app.save_error') : text;
   }
 
@@ -348,7 +348,7 @@
     return btn;
   }
 
-  // ---------- grace window: log for yesterday until noon ----------
+  // ---------- grace window: log for yesterday, first 12 hours of the day ----------
 
   /**
    * "Today | Yesterday" choice, shown only before noon. Rituals (clearing,
@@ -1032,7 +1032,7 @@
       }),
       section({
         eyebrow: t('settings.timezone_title'),
-        body: [el('p', { class: 'card__body', text: t('settings.timezone_body') }), select, now, useDevice],
+        body: [el('p', { class: 'card__body', text: t('settings.timezone_body', { start: state.day_start_label, until: state.grace.until }) }), select, now, useDevice],
       }),
       section({
         eyebrow: t('settings.week_title'),

@@ -264,6 +264,7 @@ function usp_build_state(int $user_id): array
         'user'             => ['name' => wp_get_current_user()->display_name],
         'today'            => $today->format('Y-m-d'),
         'day_start_hour'   => USP_DAY_START_HOUR,
+        'day_start_label'  => usp_day_start_label(),
         'timezone'         => $profile['timezone'],
         'timezone_set'     => (bool) ($profile['timezone_set'] ?? false),
         'week_start'       => (int) ($profile['week_start'] ?? 1),
@@ -280,7 +281,7 @@ function usp_build_state(int $user_id): array
             'yesterday' => $today->modify('-1 day')->format('Y-m-d'),
             // Rituals already logged for yesterday: no second one for that day.
             'logged'    => usp_rituals_logged($user_id, $today->modify('-1 day')->format('Y-m-d')),
-            'until'     => USP_GRACE_HOUR === 12 ? 'noon' : sprintf('%d:00', USP_GRACE_HOUR),
+            'until'     => usp_grace_until_label(),
         ],
         'moods'            => $moods,
         'skills'           => $skills,
