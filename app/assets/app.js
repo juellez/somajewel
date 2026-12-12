@@ -548,6 +548,18 @@
 
   // ---------- practice ----------
 
+  /**
+   * What's picked on the practice card but not yet logged: declaration,
+   * practice, mood and note. It survives a trip to another screen (e.g. Edit
+   * practices) and a page reload in this tab, and clears once logged.
+   */
+  let practiceDraft = {};
+  try { practiceDraft = JSON.parse(sessionStorage.getItem('sj_practice_draft') || '{}') || {}; } catch (e) { practiceDraft = {}; }
+  function keepDraft(draft) {
+    practiceDraft = draft;
+    try { sessionStorage.setItem('sj_practice_draft', JSON.stringify(draft)); } catch (e) { /* storage unavailable */ }
+  }
+
   function practiceCard() {
     const n = state.today_counts.practice;
     const meta = {
@@ -570,6 +582,7 @@
     const save = el('button', { class: 'btn btn--primary', type: 'button', text: t('practice.save') });
     const hint = el('p', { class: 'skill-hint', 'aria-live': 'polite' });
     const update = () => {
+      keepDraft({ decl: decl.value, skill: skill.value, mood: mood.value, note: note.field.value });
       save.disabled = !(decl.value && skill.value && mood.value);
       // The chosen skill's description, and its own note prompt (e.g. conscious rest).
       const chosen = state.skills.find((x) => x.key === skill.value);
@@ -577,13 +590,20 @@
       note.field.placeholder = (chosen && chosen.note_placeholder) || t('practice.note');
     };
 
-    const decl = declarationChoices({ selected: defaultDeclaration(), onChange: update });
+    // Pick up where you left off: a draft's choices, if they still exist.
+    const d = practiceDraft;
+    const shown = state.skills.filter((s) => !s.hidden);
+    const decl = declarationChoices({
+      selected: state.declarations.some((x) => x.id === d.decl) ? d.decl : defaultDeclaration(),
+      onChange: update,
+    });
     const skill = choiceGroup(
-      state.skills.filter((s) => !s.hidden).map((s) => ({ value: s.key, text: s.title, count: s.count, today: state.today_skills[s.key] || 0 })),
-      { label: t('practice.skill'), onChange: update }
+      shown.map((s) => ({ value: s.key, text: s.title, count: s.count, today: state.today_skills[s.key] || 0 })),
+      { label: t('practice.skill'), selected: shown.some((s) => s.key === d.skill) ? d.skill : null, onChange: update }
     );
-    const mood = moodPad({ onChange: update });
-    const note = textField({ rows: 2, placeholder: t('practice.note'), label: t('practice.note') });
+    const mood = moodPad({ selected: state.moods.some((m) => m.key === d.mood) ? d.mood : '', onChange: update });
+    const note = textField({ rows: 2, placeholder: t('practice.note'), label: t('practice.note'), value: d.note || '' });
+    note.field.addEventListener('input', update);
 
     // "+ New" next to the declarations, while there's room for another.
     const declSlot = el('div', { class: 'decl-slot' }, decl.node);
@@ -597,14 +617,23 @@
     const when = whenPicker();
     update();
 
-    save.addEventListener('click', () => withButton(save, error, () => saveEntry('practice', {
-      type: 'practice',
-      declaration_id: decl.value,
-      skill_key: skill.value,
-      mood: mood.value,
-      note: note.field.value,
-      for: when.value,
-    })));
+    save.addEventListener('click', () => withButton(save, error, async () => {
+      const payload = {
+        type: 'practice',
+        declaration_id: decl.value,
+        skill_key: skill.value,
+        mood: mood.value,
+        note: note.field.value,
+        for: when.value,
+      };
+      keepDraft({ decl: decl.value }); // logged: start the next rep fresh, same declaration
+      try {
+        await saveEntry('practice', payload);
+      } catch (err) {
+        keepDraft({ decl: payload.declaration_id, skill: payload.skill_key, mood: payload.mood, note: payload.note });
+        throw err;
+      }
+    }));
 
     return card('practice', {
       ...meta,
@@ -867,7 +896,7 @@
 
     const canAdd = decls.length < max;
     return [
-      el('a', { class: 'back-link', href: `#${backTo}` }, icon('arrow-left'), t('app.back')),
+      backLink(),
       el('h1', { class: 'top__greeting', text: t('declarations.title') }),
       intro,
       section({
@@ -1017,7 +1046,7 @@
     }
 
     return [
-      el('a', { class: 'back-link', href: `#${backTo}` }, icon('arrow-left'), t('app.back')),
+      backLink(),
       el('h1', { class: 'top__greeting', text: t('settings.title') }),
       section({
         eyebrow: t('settings.account_title'),
@@ -1027,6 +1056,11 @@
       }),
       el('a', { class: 'btn btn--feedback', href: '#feedback' }, icon('chat-circle-dots'), ` ${t('nav.feedback_form')}`),
       inviteCard(),
+      section({
+        eyebrow: t('practices.settings_link'),
+        body: el('a', { class: 'settings-link', href: '#practices' },
+          el('span', { class: 'card__body', text: t('practices.settings_body') }), icon('arrow-right')),
+      }),
       section({
         eyebrow: t('community.settings_link'),
         body: el('a', { class: 'settings-link', href: '#community' },
@@ -1087,7 +1121,7 @@
     }));
 
     return [
-      el('a', { class: 'back-link', href: `#${backTo}` }, icon('arrow-left'), t('app.back')),
+      backLink(),
       el('h1', { class: 'top__greeting', text: f.title }),
       el('p', { class: 'lede', text: f.intro }),
       section({ eyebrow: f.kind_label, body: [kind.node, note.node] }),
@@ -1191,7 +1225,7 @@
       () => practiceAction('practice_add', { title: name.value, description: how.value }, p.added)));
 
     return [
-      el('a', { class: 'back-link', href: `#${backTo}` }, icon('arrow-left'), t('app.back')),
+      backLink(),
       el('h1', { class: 'top__greeting', text: p.title }),
       el('p', { class: 'lede', text: p.lede }),
       intro,
@@ -1287,7 +1321,7 @@
     const mine = state.community;
     const sharing = mine.share_progress || mine.share_declarations;
     const top = [
-      el('a', { class: 'back-link', href: `#${backTo}` }, icon('arrow-left'), t('app.back')),
+      backLink(),
       el('h1', { class: 'top__greeting', text: c.title }),
       el('p', { class: 'lede', text: c.lede }),
     ];
@@ -1623,13 +1657,47 @@
 
   const VIEWS = ['today', 'progress', 'reflect', 'history', 'declarations', 'settings', 'feedback', 'practices', 'community'];
   const SCREENS = ['declarations', 'settings', 'feedback', 'practices', 'community']; // opened from the top bar or a card, with Back
-  let backTo = 'today'; // where Back goes from those screens
+  let backTo = 'today'; // where Back goes from those screens (the screen you came from)
+
+  /**
+   * Screens open on top of each other, like a native app: each one remembers
+   * the screen under it and where you were scrolled. Leaving it returns you
+   * there, as you left it. A tab (Today, Progress, Reflect, History) starts
+   * the stack over.
+   */
+  const stack = []; // [{ view, y }], the screens under this one
+  const SETTINGS_PAGES = ['practices', 'community', 'feedback']; // with no screen under them, they lead back to Settings
+  // Where you were scrolled when you tapped: by the time the screen changes,
+  // the browser may already have jumped to the top.
+  let tapY = null;
+  document.addEventListener('click', () => { tapY = window.scrollY; }, true);
+  let goingBack = false; // set by the link at the top of a screen
+  let started = false;   // the first screen (a reload or a link) has nothing under it
 
   function setView() {
     const hash = location.hash.slice(1);
     const next = VIEWS.includes(hash) ? hash : 'today';
     const changed = next !== view;
-    if (SCREENS.includes(next) && !SCREENS.includes(view)) backTo = view;
+    let restoreY = 0;
+    if (changed && started) {
+      const under = stack.length ? stack[stack.length - 1] : null;
+      if (goingBack && under && under.view === next) {
+        restoreY = stack.pop().y; // back to the screen underneath, as you left it
+      } else if (SCREENS.includes(next)) {
+        // Opening a screen on top. If it's already further down (going in a
+        // circle), drop it and what's above it, so the stack never loops.
+        const i = stack.findIndex((s) => s.view === next);
+        if (i >= 0) stack.length = i;
+        if (view !== next) stack.push({ view, y: tapY ?? window.scrollY });
+      } else {
+        stack.length = 0; // a tab: start over
+      }
+    }
+    started = true;
+    goingBack = false;
+    const under = stack.length ? stack[stack.length - 1].view : null;
+    backTo = under || (SETTINGS_PAGES.includes(next) ? 'settings' : 'today');
+    tapY = null;
     if (next === 'community' && changed) board = null; // fresh numbers each visit
     view = next;
     document.querySelectorAll('.tabbar__tab, .masthead__icon').forEach((tab) => {
@@ -1638,8 +1706,18 @@
     });
     if (state) {
       render();
-      if (changed) window.scrollTo(0, 0);
+      if (changed) window.scrollTo(0, restoreY);
     }
+  }
+
+  /**
+   * The link at the top of a screen. It names where it goes ("Settings",
+   * "Today"); on Settings and Declarations, which open from anywhere, it's "Back".
+   */
+  function backLink() {
+    const named = SETTINGS_PAGES.includes(view);
+    const label = named ? t(backTo === 'feedback' ? 'nav.feedback_form' : `nav.${backTo}`) : t('app.back');
+    return el('a', { class: 'back-link', href: `#${backTo}`, onclick: () => { goingBack = true; } }, icon('arrow-left'), label);
   }
 
   window.addEventListener('hashchange', setView);

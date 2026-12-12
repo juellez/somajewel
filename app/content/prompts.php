@@ -320,6 +320,8 @@ return [
         // rename, and add your own.
         'practices' => [
             'edit'          => 'Edit practices',
+            'settings_link' => 'Practices',
+            'settings_body' => 'Choose what\'s on your practice card. Show, hide, rename or add your own.',
             'title'         => 'Practices',
             'lede'          => 'Choose what\'s on your practice card. Tap a practice to read about it or rename it. Hidden practices keep their reps and history.',
             'intro_title'   => 'What makes it a practice?',

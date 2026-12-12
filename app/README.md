@@ -83,6 +83,12 @@ Database tables (`{prefix}usp_*`) are created automatically on first visit.
 - **Settings** (cog → Settings): your time zone, day start and "yesterday"
   cutoff (read-only), week start (Sunday or Monday), and beta switches for the
   app name and icon style.
+  Practices, Community sharing and Feedback open from Settings.
+- **Screens stack like a native app:** a screen opened on top of another
+  (e.g. Edit practices from Today) leads back to it by name ("← Today",
+  "← Settings") and returns you where you were scrolled. What you'd picked on
+  the practice card (declaration, practice, mood, note) waits for you until
+  it's logged, even across a reload in the same tab.
 - **Weekly reflection timing:** each week's reflection opens Friday and stays
   editable until the next one opens; Today nudges Friday through Monday. Then
   it's read-only in History.
