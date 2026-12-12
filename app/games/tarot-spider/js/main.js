@@ -3,6 +3,7 @@ import * as game from './game.js';
 import * as ui from './ui.js';
 import * as screens from './screens.js';
 import { installBacks } from './art.js';
+import * as sync from './sync.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -24,6 +25,7 @@ function updateMeta() {
 }
 
 async function boot() {
+  await sync.start(); // signed in with SomaJewel? then your saved stats and settings come along
   document.body.dataset.theme = game.settings.theme;
   installBacks();
   const [majors, mantras, tasks, positions] = await Promise.all([

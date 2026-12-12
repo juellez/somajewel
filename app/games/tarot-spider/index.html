@@ -11,6 +11,7 @@
 <title>Tarot Spider</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/games/mood-check.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body data-theme="rosa">
@@ -117,6 +118,8 @@
     <p class="il-notice">Take one breath. Notice the little hit of having finished something in one sitting. Where do you feel it?</p>
     <div class="kicker">ONE TINY THING BEFORE THE NEXT DEAL</div>
     <div id="il-tasks"></div>
+    <div id="il-mood" hidden></div>
+    <p class="il-signin" id="il-signin" hidden></p>
     <button class="primary" id="il-go" disabled>Choose one to deal again</button>
     <div class="sub center" id="il-today"></div>
   </div>
@@ -130,6 +133,7 @@
       <div class="kicker">MENU</div>
       <button class="close" data-close aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
     </div>
+    <div id="mn-account" class="account"></div>
     <div class="menu-row">
       <button class="ghost" id="mn-new">New game</button>
       <button class="ghost" id="mn-restart">Restart this deal</button>

@@ -3,6 +3,7 @@ import * as game from './game.js';
 import { stir } from './deck.js';
 import { render } from './ui.js';
 import { backArt, isFull } from './art.js';
+import * as hub from '../../../assets/games/hub.js';
 
 const $ = (id) => document.getElementById(id);
 let content = { majors: [], mantras: [], tasks: [], positions: {} };
@@ -150,6 +151,24 @@ export function openInterlude(result) {
   while (three.length < 3 && pool.length) three.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   const options = [...three.map((t2) => ({ label: t2, kind: 'task' })), { label: 'Three more slow breaths', kind: 'breath', tag: 'somatic' }];
   picked = null;
+  // Signed in with SomaJewel: the somatic option gets the mood check, and
+  // picking a mood logs it as an Interstitial. Its note starts with your
+  // reflection from this game's reading, which you can change.
+  const session = hub.current() || {};
+  const moodBox = $('il-mood');
+  let check = null;
+  moodBox.hidden = true;
+  moodBox.innerHTML = '';
+  if (session.logged_in) {
+    const latest = game.loadReadings()[0];
+    const fresh = latest && Date.now() - Date.parse(latest.at) < 30 * 60000 ? (latest.journal || '').trim() : '';
+    check = hub.moodCheck({ notePlaceholder: 'Optional note' });
+    check.note = fresh.length > 200 ? `${fresh.slice(0, 199)}…` : fresh;
+    const hint = document.createElement('p');
+    hint.className = 'il-mood-hint';
+    hint.textContent = 'Pick how you feel to log this breath in SomaJewel.';
+    moodBox.append(check.node, hint);
+  }
   const box = $('il-tasks');
   box.innerHTML = options.map((o, k) => `<button class="task" data-k="${k}"><span class="dot"></span><span>${o.label}</span>${o.tag ? `<span class="tag">${o.tag}</span>` : ''}</button>`).join('');
   box.querySelectorAll('.task').forEach((b) => {
@@ -157,6 +176,7 @@ export function openInterlude(result) {
       const k = +b.dataset.k;
       picked = picked === k ? null : k;
       box.querySelectorAll('.task').forEach((x) => x.classList.toggle('on', +x.dataset.k === picked));
+      moodBox.hidden = !(check && picked !== null && options[picked].tag === 'somatic');
       $('il-go').disabled = picked === null;
       $('il-go').textContent = picked === null ? 'Choose one to deal again' : 'Done · deal again';
     };
@@ -167,9 +187,15 @@ export function openInterlude(result) {
     if (picked === null) return;
     if (options[picked].kind === 'breath') game.stats.breaths++; else game.stats.tasks++;
     game.saveStats();
+    if (check && options[picked].tag === 'somatic' && check.mood) {
+      hub.logInterstitial({ mood: check.mood, note: check.note }); // queued if SomaJewel can't be reached
+    }
     $('interlude').hidden = true;
     openShuffle();
   };
+  const signin = $('il-signin');
+  signin.hidden = !!session.logged_in || !session.login_url;
+  if (!signin.hidden) signin.innerHTML = `<a href="${escAttr(session.login_url)}">Sign in with SomaJewel</a> to save your games and log breaths as practice.`;
   const s = game.stats;
   $('il-today').textContent = `All time · ${s.played} played · ${s.won} won · ${s.tasks} tiny things · ${s.breaths} breaths`;
   $('interlude').hidden = false;
@@ -188,7 +214,21 @@ function fmtTime(ms) {
   return h ? `${h}h ${m}m` : `${m}m`;
 }
 
+/** The menu's account line: who you're signed in as, or a way to sign in. */
+function renderAccount() {
+  const box = $('mn-account');
+  const s = hub.current() || {};
+  if (s.logged_in) {
+    box.innerHTML = `<span>Signed in as <b>${esc(s.name || '')}</b><span class="sub">Saved to your SomaJewel account. Breaths log as practice.</span></span><a href="../../">SomaJewel</a>`;
+  } else if (s.login_url) {
+    box.innerHTML = `<span>Playing as a guest<span class="sub">Saved in this browser only.</span></span><a href="${escAttr(s.login_url)}">Sign in</a>`;
+  } else {
+    box.innerHTML = '<span>Playing offline<span class="sub">Saved in this browser.</span></span>';
+  }
+}
+
 export function openMenu() {
+  renderAccount();
   document.querySelectorAll('#menu .seg').forEach((seg) => {
     const key = seg.dataset.opt;
     seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', String(game.settings[key]) === b.dataset.v));
