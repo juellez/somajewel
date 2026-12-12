@@ -238,7 +238,9 @@ function usp_save_settings(int $user_id, array $in): ?string
 
     $data = [];
     if (isset($in['timezone'])) {
-        if (!in_array((string) $in['timezone'], DateTimeZone::listIdentifiers(), true)) {
+        // Browsers still offer older alias names (e.g. America/Cordoba for
+        // America/Argentina/Cordoba); PHP understands them, so accept them too.
+        if (!in_array((string) $in['timezone'], DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true)) {
             return 'bad_timezone';
         }
         $data['timezone']     = (string) $in['timezone'];

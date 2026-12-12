@@ -501,6 +501,8 @@ return [
             'mood_required'        => 'Tap how you feel now.',
             'empty'                => 'Write something in at least one box.',
             'limit'                => 'You can hold up to {max} declarations. Retire one to add another.',
+            'bad_timezone'         => 'This server doesn\'t recognize that time zone. Pick a nearby city in the same zone.',
+            'bad_week_start'       => 'Choose Sunday or Monday.',
             'grace_closed'         => 'It\'s past {until}, so this can only be logged for today.',
             'already_logged'       => 'Yesterday already has this one. Log it for today instead.',
             'already_today'        => 'Today already has this one. Refresh to edit it.',
