@@ -95,7 +95,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 
 /* Screens and sheets */
 .screen { position: fixed; inset: 0; z-index: 80; background: var(--bg); overflow-y: auto; padding: calc(28px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); }
-.sheet { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; }
 .sheet-body { width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; background: var(--panel); border-top: 1px solid var(--line); border-radius: 22px 22px 0 0; padding: 10px 22px calc(26px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; animation: up .28s ease-out; }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
 .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); align-self: center; }
@@ -286,3 +286,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 #il-mood .il-mood-hint { margin: 0; font-size: 12px; color: var(--sub); }
 .il-signin { margin: 0; font-size: 13px; color: var(--sub); text-align: center; }
 .il-signin a { color: var(--accent); }
+
+/* The deal screen sits below the top bar, so the menu (sign in, past readings) stays in reach.
+   The bar's time and moves belong to a game, so they're hidden until the deal. */
+#shuffle { top: calc(48px + env(safe-area-inset-top)); padding-top: 24px; }
+body:has(#shuffle:not([hidden])) #meta { visibility: hidden; }

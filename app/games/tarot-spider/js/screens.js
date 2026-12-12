@@ -229,6 +229,7 @@ function renderAccount() {
 
 export function openMenu() {
   renderAccount();
+  $('mn-restart').disabled = !game.G; // first visit: no deal to restart yet
   document.querySelectorAll('#menu .seg').forEach((seg) => {
     const key = seg.dataset.opt;
     seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', String(game.settings[key]) === b.dataset.v));
@@ -263,7 +264,12 @@ $('mn-new').onclick = () => {
   if (game.G && game.G.status === 'play' && game.G.moves > 0) { game.endGame(); openReading('lost'); }
   else openShuffle();
 };
-$('mn-restart').onclick = () => { $('menu').hidden = true; game.restartDeal(); };
+$('mn-restart').onclick = () => {
+  $('menu').hidden = true;
+  if (!game.G) return; // nothing dealt yet
+  $('shuffle').hidden = true;
+  game.restartDeal();
+};
 $('mn-readings').onclick = () => { $('menu').hidden = true; openReadingsList(); };
 
 // ---------- reading ----------
