@@ -189,6 +189,12 @@ function usp_maybe_migrate(): void
                 ADD COLUMN share_declarations TINYINT UNSIGNED NOT NULL DEFAULT 0,
                 ADD COLUMN display_name VARCHAR(40) NULL",
         ],
+
+        // A short name for each declaration, shown beside practices where the
+        // full declaration is too long (e.g. "Voice").
+        10 => [
+            "ALTER TABLE " . usp_table('declarations') . " ADD COLUMN short_name VARCHAR(16) NULL AFTER text",
+        ],
     ];
 
     foreach ($migrations as $version => $queries) {
