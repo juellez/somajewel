@@ -74,10 +74,15 @@ Database tables (`{prefix}usp_*`) are created automatically on first visit.
   reflections. Tap a day for a read-only summary: Rituals (clearing, then
   gratitude), then Practices grouped by declaration, one line per rep in the
   order logged, each with its mood and note.
-- **Settings** (cog → Settings): time zone (set from the device on first
-  visit; Today offers to switch if the device later shows a different zone),
-  week start (Sunday or Monday), and beta switches for the app name and icon
-  style.
+- **Time zone follows the device:** the app sends the device's zone with
+  every request (`X-USP-Timezone`), and practice days follow it, so when you
+  travel your days travel with you. The last-seen zone is saved on the profile
+  (shown read-only in Settings, for troubleshooting). Entries keep the date
+  they were logged for, so a zone change never moves anything already logged.
+  New entries' `created_at` is saved in UTC.
+- **Settings** (cog → Settings): your time zone, day start and "yesterday"
+  cutoff (read-only), week start (Sunday or Monday), and beta switches for the
+  app name and icon style.
 - **Weekly reflection timing:** each week's reflection opens Friday and stays
   editable until the next one opens; Today nudges Friday through Monday. Then
   it's read-only in History.
@@ -135,7 +140,7 @@ entries), and keep words in `{braces}`, which the app fills in.
 | Error messages | `'ui'` → `'errors'`, `'mic'` |
 | App name, and the names to try (beta) | `'ui'` → `'app'` → `'name'`, and `'name_test'` |
 | Icon style test (A/B) | `'ui'` → `'icon_test'` |
-| Settings screen and the time zone prompt | `'ui'` → `'settings'`, `'timezone_prompt'` |
+| Settings screen | `'ui'` → `'settings'` |
 | When the weekly reflection opens | `'ui'` → `'reflect'` → `'opens_on'` |
 | Practices screen, including "What makes it a practice?" | `'ui'` → `'practices'` |
 | Community screen and sharing switches | `'ui'` → `'community'` |
@@ -180,7 +185,6 @@ browser vendor (Google or Apple), not this server.
 
 ## Roadmap
 
-- Settings: choose your timezone
 - Export your history (for reviewing patterns, or with AI)
 - Friends: see each other's streaks, send nudges
 - Installable app (PWA) with daily push reminders

@@ -143,6 +143,14 @@ return [
         ],
 
         // The plum counter card (Today and Progress).
+        // Today's slim band: days and reps, and the day the app counts as today.
+        'band' => [
+            'label' => 'Today',
+            'days'  => 'days',
+            'reps'  => 'reps',
+            'ends'  => 'Today ends at {time}',
+        ],
+
         'counters' => [
             'days'          => 'Days',
             'streak'        => 'Streak',
@@ -269,9 +277,11 @@ return [
             'beta_title'     => 'Beta',
             'beta_body'      => 'Try these out and tell me what you think in Share Feedback.',
             'timezone_title' => 'Time zone',
-            'timezone_body'  => 'Your practice day starts at {start} in this time zone. Until {until}, you can also log for yesterday.',
-            'now'            => 'It\'s {time} there now.',
-            'use_device'     => 'Use this device\'s time zone ({zone})',
+            'timezone_body'  => 'Your practice days follow the time zone of the device you\'re using. When you travel, they follow you.',
+            'tz_zone'        => 'Time zone',
+            'tz_now'         => 'Time now',
+            'tz_day_start'   => 'Your day starts',
+            'tz_yesterday'   => 'Yesterday until',
             'save'           => 'Save',
             'saved'          => 'Settings saved.',
             'about_title'    => 'About',
@@ -414,13 +424,6 @@ return [
             'preview'      => 'See the welcome page',
         ],
 
-        // Shown on Today when this device's time zone differs from yours
-        // (traveling, or a new phone).
-        'timezone_prompt' => [
-            'text'   => 'This device is on {device}. Your practice days follow {current}.',
-            'switch' => 'Switch to {device}',
-            'keep'   => 'Keep {current}',
-        ],
 
         'progress' => [
             'rituals_eyebrow'      => 'Your Day',

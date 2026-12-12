@@ -6,7 +6,7 @@
  *                                               (for: "yesterday" logs it for yesterday, until noon)
  *   POST api.php?action=declaration          → { id?, text }  (create, or refine when id is given)
  *   POST api.php?action=declaration_retire   → { id }
- *   POST api.php?action=settings             → { timezone?, week_start? }
+ *   POST api.php?action=settings             → { week_start }  (the time zone follows the device: X-USP-Timezone)
  *   POST api.php?action=practice             → { key, hidden?, label? }  (label '' resets)
  *   POST api.php?action=practice_add         → { title, description? }
  *   POST api.php?action=practice_delete      → { key }  (your own practices only)
@@ -16,7 +16,8 @@
  *   GET  api.php?action=history_month&month=Y-m   → entry counts per day
  *   GET  api.php?action=history_day&date=Y-m-d    → summaries of that day's entries
  *   GET  api.php?action=history_weekly            → past weekly reflections
- * Requires a WordPress login and the X-USP-Nonce header.
+ * Requires a WordPress login and the X-USP-Nonce header. The app also sends
+ * X-USP-Timezone (the device's zone), which practice days follow.
  */
 
 require __DIR__ . '/bootstrap.php';

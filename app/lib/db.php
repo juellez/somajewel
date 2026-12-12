@@ -206,7 +206,28 @@ function usp_maybe_migrate(): void
 }
 
 /**
+ * The time zone this request's device is in (sent by the app as X-USP-Timezone),
+ * or null if missing or unknown. Older alias names browsers still use
+ * (e.g. America/Cordoba) are accepted.
+ */
+function usp_request_timezone(): ?string
+{
+    static $zone = false;
+    if ($zone === false) {
+        $sent = trim((string) ($_SERVER['HTTP_X_USP_TIMEZONE'] ?? ''));
+        $zone = $sent !== '' && in_array($sent, DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true) ? $sent : null;
+    }
+    return $zone;
+}
+
+/**
  * Returns the user's app profile, creating it on first visit.
+ *
+ * Practice days follow the device you're on: for the signed-in person, the
+ * zone their device sends with each request is used, and saved as their
+ * last-seen zone whenever it changes (shown read-only in Settings; useful for
+ * troubleshooting). Entries keep the date they were logged for, so a change
+ * never moves anything already logged.
  */
 function usp_get_profile(int $user_id): array
 {
@@ -225,27 +246,26 @@ function usp_get_profile(int $user_id): array
         $row = $wpdb->get_row($query, ARRAY_A);
     }
 
+    $device = usp_request_timezone();
+    if ($row && $device && $user_id === get_current_user_id() && $row['timezone'] !== $device) {
+        $wpdb->update($table, ['timezone' => $device, 'timezone_set' => 1], ['user_id' => $user_id], ['%s', '%d'], ['%d']);
+        $row['timezone']     = $device;
+        $row['timezone_set'] = 1;
+    }
+
     return $row ?: [];
 }
 
 /**
- * Saves settings: 'timezone' (an IANA name like America/Los_Angeles) and/or
- * 'week_start' (0 = Sunday, 1 = Monday). Returns an error code, or null.
+ * Saves settings: 'week_start' (0 = Sunday, 1 = Monday). Returns an error code,
+ * or null. (The time zone follows the device; see usp_get_profile.)
  */
 function usp_save_settings(int $user_id, array $in): ?string
 {
     global $wpdb;
 
     $data = [];
-    if (isset($in['timezone'])) {
-        // Browsers still offer older alias names (e.g. America/Cordoba for
-        // America/Argentina/Cordoba); PHP understands them, so accept them too.
-        if (!in_array((string) $in['timezone'], DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true)) {
-            return 'bad_timezone';
-        }
-        $data['timezone']     = (string) $in['timezone'];
-        $data['timezone_set'] = 1;
-    }
+    // The time zone isn't set here: it follows the device (see usp_get_profile).
     if (isset($in['week_start'])) {
         if (!in_array((int) $in['week_start'], [0, 1], true)) {
             return 'bad_week_start';

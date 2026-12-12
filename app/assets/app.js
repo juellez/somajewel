@@ -17,7 +17,8 @@
     const res = await fetch(`${USP.api}?${query}`, {
       method,
       credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', 'X-USP-Nonce': USP.nonce },
+      // Practice days follow the device you're on: its zone goes with every request.
+      headers: { 'Content-Type': 'application/json', 'X-USP-Nonce': USP.nonce, 'X-USP-Timezone': deviceZone() },
       body: body ? JSON.stringify(body) : undefined,
     });
     if (res.status === 401 || res.status === 403) {
@@ -443,6 +444,24 @@
       ),
       el('p', { class: 'counters__note', text: note })
     );
+  }
+
+  /**
+   * Today's slim band: days and reps on the left; on the right, the day the
+   * app counts as today and when it ends (the 3am day start). Streak and
+   * longest live on Progress.
+   */
+  function todayBand() {
+    const s = state.stats;
+    const [y, m, d] = state.today.split('-').map(Number);
+    const date = `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${m}/${d}`;
+    const stat = (value, label) => el('span', { class: 'band__stat' },
+      el('b', { text: Number(value).toLocaleString() }), ' ', el('span', { text: label }));
+    return el('section', { class: 'band', 'aria-label': t('band.label') },
+      el('div', { class: 'band__stats' }, stat(s.days, t('band.days')), stat(s.reps, t('band.reps'))),
+      el('div', { class: 'band__day' },
+        el('span', { class: 'band__date', text: date }),
+        el('span', { class: 'band__ends', text: t('band.ends', { time: state.day_start_label }) })));
   }
 
   /** Today's practices by name: "Centering ×3, Conscious Rest". */
@@ -899,31 +918,6 @@
     }
   }
 
-  /**
-   * On Today, when this device is in a different zone than your practice days
-   * (traveling, a new phone): offer to switch. "Keep" is remembered per pair.
-   */
-  function timezonePrompt() {
-    const device = deviceZone();
-    if (!state.timezone_set || !device || device === state.timezone) return null;
-    const key = `${device}|${state.timezone}`;
-    try { if (localStorage.getItem('sj_tz_keep') === key) return null; } catch (e) { /* ignore */ }
-
-    const vars = { device: zoneName(device), current: zoneName(state.timezone) };
-    const box = el('div', { class: 'notice', role: 'status' });
-    const switchBtn = el('button', { class: 'btn btn--small', type: 'button', text: t('timezone_prompt.switch', vars) });
-    const keepBtn = el('button', { class: 'link', type: 'button', text: t('timezone_prompt.keep', vars) });
-    switchBtn.addEventListener('click', () => saveSettings({ timezone: device }, t('settings.saved')));
-    keepBtn.addEventListener('click', () => {
-      try { localStorage.setItem('sj_tz_keep', key); } catch (e) { /* ignore */ }
-      box.remove();
-    });
-    box.append(
-      el('p', {}, icon('clock'), ` ${t('timezone_prompt.text', vars)}`),
-      el('div', { class: 'notice__actions' }, switchBtn, keepBtn));
-    return box;
-  }
-
   // ---------- settings ----------
 
   /**
@@ -964,23 +958,12 @@
   }
 
   function settingsView() {
-    const device = deviceZone();
-    let zones = [];
-    try { zones = Intl.supportedValuesOf('timeZone'); } catch (e) { /* older browser */ }
-    for (const z of [state.timezone, device, 'UTC']) if (z && !zones.includes(z)) zones.push(z);
-    zones.sort();
-
-    // Time zone
-    const now = el('p', { class: 'card__body' });
-    const select = el('select', { class: 'field field--select', id: 'tz', 'aria-label': t('settings.timezone_title') },
-      zones.map((z) => el('option', { value: z, selected: z === state.timezone, text: z.replace(/_/g, ' ') })));
-    const showNow = () => { now.textContent = `${zoneName(select.value)}. ${t('settings.now', { time: timeIn(select.value) })}`; };
-    select.addEventListener('change', showNow);
-    showNow();
-    const useDevice = device && device !== state.timezone
-      ? el('button', { class: 'link', type: 'button', text: t('settings.use_device', { zone: zoneName(device) }) })
-      : null;
-    if (useDevice) useDevice.addEventListener('click', () => { select.value = device; showNow(); });
+    // Time zone: follows this device, shown for reference (not a choice).
+    const facts = el('dl', { class: 'facts' },
+      el('dt', { text: t('settings.tz_zone') }), el('dd', { text: `${zoneName(state.timezone)} (${state.timezone.replace(/_/g, ' ')})` }),
+      el('dt', { text: t('settings.tz_now') }), el('dd', { text: timeIn(state.timezone) }),
+      el('dt', { text: t('settings.tz_day_start') }), el('dd', { text: state.day_start_label }),
+      el('dt', { text: t('settings.tz_yesterday') }), el('dd', { text: state.grace.until }));
 
     // Week start
     let weekStart = state.week_start;
@@ -994,7 +977,7 @@
     });
 
     const save = el('button', { class: 'btn btn--primary', type: 'button', text: t('settings.save') });
-    save.addEventListener('click', () => saveSettings({ timezone: select.value, week_start: weekStart }, t('settings.saved')));
+    save.addEventListener('click', () => saveSettings({ week_start: weekStart }, t('settings.saved')));
 
     // Beta: try a name, and an icon style. Each applies right away.
     const ui = state.ui;
@@ -1032,7 +1015,7 @@
       }),
       section({
         eyebrow: t('settings.timezone_title'),
-        body: [el('p', { class: 'card__body', text: t('settings.timezone_body', { start: state.day_start_label, until: state.grace.until }) }), select, now, useDevice],
+        body: [el('p', { class: 'card__body', text: t('settings.timezone_body') }), facts],
       }),
       section({
         eyebrow: t('settings.week_title'),
@@ -1602,8 +1585,7 @@
   function todayView() {
     return [
       el('h1', { class: 'top__greeting', text: greeting(state.user.name) }),
-      timezonePrompt(),
-      counters(),
+      todayBand(),
       ritualList(),
       clearingCard(),
       practiceCard(),
@@ -1649,10 +1631,7 @@
     .then((data) => {
       state = data;
       openCards.add('practice'); // open on arrival: the main thing you come to do
-      render();
-      // First visit: practice days follow this device's time zone.
-      const device = deviceZone();
-      if (!state.timezone_set && device) saveSettings({ timezone: device });
+      render(); // the state request already carried this device's zone (X-USP-Timezone)
     })
     .catch((err) => {
       if (err.message !== 'auth') {
