@@ -219,7 +219,7 @@ function renderAccount() {
   const box = $('mn-account');
   const s = hub.current() || {};
   if (s.logged_in) {
-    box.innerHTML = `<span>Signed in as <b>${esc(s.name || '')}</b><span class="sub">Saved to your SomaJewel account. Breaths log as practice.</span></span><a href="../../">SomaJewel</a>`;
+    box.innerHTML = `<span>Signed in as <b>${esc(s.name || '')}</b><span class="sub">Saved to your SomaJewel account.</span></span><a href="../../">SomaJewel</a>`;
   } else if (s.login_url) {
     box.innerHTML = `<span>Playing as a guest<span class="sub">Saved in this browser only.</span></span><a href="${escAttr(s.login_url)}">Sign in</a>`;
   } else {
