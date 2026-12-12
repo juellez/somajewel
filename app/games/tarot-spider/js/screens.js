@@ -3,6 +3,7 @@ import * as game from './game.js';
 import { stir } from './deck.js';
 import { render } from './ui.js';
 import { backArt, isFull } from './art.js';
+import * as hub from '../../../assets/games/hub.js';
 
 const $ = (id) => document.getElementById(id);
 let content = { majors: [], mantras: [], tasks: [], positions: {} };
@@ -148,28 +149,64 @@ export function openInterlude(result) {
   const pool = [...content.tasks];
   const three = [];
   while (three.length < 3 && pool.length) three.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-  const options = [...three.map((t2) => ({ label: t2, kind: 'task' })), { label: 'Three more slow breaths', kind: 'breath', tag: 'somatic' }];
+  // Any of these can be a somatic practice when you pair it with noticing your
+  // body: signed in, the next screen offers SomaJewel's mood check, and logging
+  // it records an Interstitial. There's no skip; one breath is the smallest option.
+  const options = [
+    ...three.map((t2) => ({ label: t2, kind: 'task' })),
+    { label: 'Three more slow breaths', kind: 'breath' },
+    { label: 'Something else', kind: 'other' },
+  ];
   picked = null;
+  const session = hub.current() || {};
+  $('il-choose').hidden = false;
+  $('il-notice').hidden = true;
+  document.querySelector('#interlude .il-wrap').classList.remove('noticing');
+
   const box = $('il-tasks');
-  box.innerHTML = options.map((o, k) => `<button class="task" data-k="${k}"><span class="dot"></span><span>${o.label}</span>${o.tag ? `<span class="tag">${o.tag}</span>` : ''}</button>`).join('');
+  box.innerHTML = options.map((o, k) => `<button class="task" data-k="${k}"><span class="dot"></span><span>${o.label}</span></button>`).join('');
   box.querySelectorAll('.task').forEach((b) => {
     b.onclick = () => {
       const k = +b.dataset.k;
       picked = picked === k ? null : k;
       box.querySelectorAll('.task').forEach((x) => x.classList.toggle('on', +x.dataset.k === picked));
       $('il-go').disabled = picked === null;
-      $('il-go').textContent = picked === null ? 'Choose one to deal again' : 'Done · deal again';
+      $('il-go').textContent = picked === null ? 'Choose One' : 'I Did It';
     };
   });
   $('il-go').disabled = true;
-  $('il-go').textContent = 'Choose one to deal again';
+  $('il-go').textContent = 'Choose One';
+
+  const finish = () => { $('interlude').hidden = true; openShuffle(); };
+
   $('il-go').onclick = () => {
     if (picked === null) return;
-    if (options[picked].kind === 'breath') game.stats.breaths++; else game.stats.tasks++;
+    const o = options[picked];
+    if (o.kind === 'breath') game.stats.breaths++; else game.stats.tasks++;
     game.saveStats();
-    $('interlude').hidden = true;
-    openShuffle();
+    if (!session.logged_in) { finish(); return; }
+
+    // Now, notice: the mood check, with the note started for you.
+    $('il-did').textContent = o.kind === 'other' ? 'Something else' : o.label;
+    const check = hub.moodCheck({ notePlaceholder: 'Optional note', onChange: (m) => { $('il-log').disabled = !m; } });
+    check.note = o.kind === 'other' ? 'Other: ' : `${o.label}: `;
+    $('il-mood').replaceChildren(check.node);
+    $('il-log').disabled = true;
+    $('il-log').onclick = () => {
+      if (!check.mood) return;
+      hub.logInterstitial({ mood: check.mood, note: check.note }); // queued if SomaJewel can't be reached
+      finish();
+    };
+    $('il-skip').onclick = (e) => { e.preventDefault(); finish(); };
+    $('il-choose').hidden = true;
+    $('il-notice').hidden = false;
+    document.querySelector('#interlude .il-wrap').classList.add('noticing'); // just the practice and your body
+    $('interlude').scrollTop = 0;
   };
+
+  const signin = $('il-signin');
+  signin.hidden = !!session.logged_in || !session.login_url;
+  if (!signin.hidden) signin.innerHTML = `<a href="${escAttr(session.login_url)}">Sign in with SomaJewel</a> to save your games and log what you notice as practice.`;
   const s = game.stats;
   $('il-today').textContent = `All time · ${s.played} played · ${s.won} won · ${s.tasks} tiny things · ${s.breaths} breaths`;
   $('interlude').hidden = false;
@@ -188,7 +225,22 @@ function fmtTime(ms) {
   return h ? `${h}h ${m}m` : `${m}m`;
 }
 
+/** The menu's account line: who you're signed in as, or a way to sign in. */
+function renderAccount() {
+  const box = $('mn-account');
+  const s = hub.current() || {};
+  if (s.logged_in) {
+    box.innerHTML = `<span>Signed in as <b>${esc(s.name || '')}</b><span class="sub">Saved to your SomaJewel account.</span></span><a href="../../">SomaJewel</a>`;
+  } else if (s.login_url) {
+    box.innerHTML = `<span>Playing as a guest<span class="sub">Saved in this browser only.</span></span><a href="${escAttr(s.login_url)}">Sign in</a>`;
+  } else {
+    box.innerHTML = '<span>Playing offline<span class="sub">Saved in this browser.</span></span>';
+  }
+}
+
 export function openMenu() {
+  renderAccount();
+  $('mn-restart').disabled = !game.G; // first visit: no deal to restart yet
   document.querySelectorAll('#menu .seg').forEach((seg) => {
     const key = seg.dataset.opt;
     seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', String(game.settings[key]) === b.dataset.v));
@@ -223,7 +275,12 @@ $('mn-new').onclick = () => {
   if (game.G && game.G.status === 'play' && game.G.moves > 0) { game.endGame(); openReading('lost'); }
   else openShuffle();
 };
-$('mn-restart').onclick = () => { $('menu').hidden = true; game.restartDeal(); };
+$('mn-restart').onclick = () => {
+  $('menu').hidden = true;
+  if (!game.G) return; // nothing dealt yet
+  $('shuffle').hidden = true;
+  game.restartDeal();
+};
 $('mn-readings').onclick = () => { $('menu').hidden = true; openReadingsList(); };
 
 // ---------- reading ----------
@@ -260,7 +317,7 @@ function showReading(r, then) {
   $('rd-sub').textContent = `${fmtDate(r.at)} · ${r.result === 'won' ? 'won in' : 'played'} ${fmtClock(r.elapsed)}`;
   renderReadingCards(r);
   $('rd-journal').value = r.journal || '';
-  $('rd-go').textContent = then ? 'Save and continue' : 'Save';
+  $('rd-go').textContent = then ? 'Save and Continue' : 'Save';
   updateDayOne();
   $('reading').hidden = false;
   $('reading').scrollTop = 0;
@@ -309,7 +366,7 @@ $('rd-copy').onclick = async () => {
   const text = readingText(current);
   const b = $('rd-copy');
   b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
-  const done = () => { b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = 'Copy reading'; }, 1600); };
+  const done = () => { b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = 'Copy Reading'; }, 1600); };
   try { await navigator.clipboard.writeText(text); done(); }
   catch {
     const ta = document.createElement('textarea');

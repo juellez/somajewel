@@ -11,7 +11,8 @@
 <title>Tarot Spider</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="../../assets/games/mood-check.css?v=2">
+<link rel="stylesheet" href="css/app.css?v=2">
 </head>
 <body data-theme="rosa">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -88,10 +89,10 @@
     <label class="rd-label" for="rd-journal">Your reflection</label>
     <textarea id="rd-journal" rows="5" placeholder="What came up? A word, a feeling, a next step..."></textarea>
     <div class="rd-actions">
-      <button class="ghost" id="rd-copy">Copy reading</button>
+      <button class="ghost" id="rd-copy">Copy Reading</button>
       <a class="ghost" id="rd-dayone" href="#">Open in Day One</a>
     </div>
-    <button class="primary" id="rd-go">Save and continue</button>
+    <button class="primary" id="rd-go">Save and Continue</button>
     <div class="sub center" id="rd-note">Readings are saved on this device. Find them in Menu › Past readings.</div>
   </div>
 </section>
@@ -115,9 +116,19 @@
     <div class="breath"><span></span><span></span><span></span><em id="breath-word">IN</em></div>
     <div class="mantra" id="il-mantra"></div>
     <p class="il-notice">Take one breath. Notice the little hit of having finished something in one sitting. Where do you feel it?</p>
-    <div class="kicker">ONE TINY THING BEFORE THE NEXT DEAL</div>
-    <div id="il-tasks"></div>
-    <button class="primary" id="il-go" disabled>Choose one to deal again</button>
+    <div id="il-choose" class="il-step">
+      <div class="kicker">ONE TINY THING BEFORE THE NEXT DEAL</div>
+      <div id="il-tasks"></div>
+      <p class="il-signin" id="il-signin" hidden></p>
+      <button class="primary" id="il-go" disabled>Choose One</button>
+    </div>
+    <div id="il-notice" class="il-step" hidden>
+      <div class="kicker">NOW, NOTICE</div>
+      <h2 class="il-did" id="il-did"></h2>
+      <div id="il-mood"></div>
+      <button class="primary" id="il-log" disabled>Log It</button>
+      <a href="#" class="il-skip" id="il-skip">Skip Logging</a>
+    </div>
     <div class="sub center" id="il-today"></div>
   </div>
 </section>
@@ -130,11 +141,12 @@
       <div class="kicker">MENU</div>
       <button class="close" data-close aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
     </div>
+    <div id="mn-account" class="account"></div>
     <div class="menu-row">
-      <button class="ghost" id="mn-new">New game</button>
-      <button class="ghost" id="mn-restart">Restart this deal</button>
+      <button class="ghost" id="mn-new">New Game</button>
+      <button class="ghost" id="mn-restart">Restart This Deal</button>
     </div>
-    <button class="ghost" id="mn-readings">Past readings</button>
+    <button class="ghost" id="mn-readings">Past Readings</button>
     <div class="opt"><div class="opt-label">Suits <span class="sub">(next game)</span></div><div class="seg" data-opt="suits"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
     <div class="opt"><div class="opt-label">Theme</div><div class="seg" data-opt="theme"><button data-v="rosa">SomaRosa</button><button data-v="jewel">Jewel</button></div></div>
     <div class="opt"><div class="opt-label">Card back</div><div class="seg" data-opt="back"><button data-v="lotus">Lotus</button><button data-v="seal">Seal</button><button data-v="classic">Classic</button></div></div>

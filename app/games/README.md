@@ -34,5 +34,14 @@ See `lib/games.php` and `api.php` (`session`, `interstitial`).
 
 ## Games here
 
-- [`tarot-spider/`](tarot-spider/): Tarot Spider. Static for now (guest play,
-  saved in the browser); connecting it to the hub is next.
+- [`tarot-spider/`](tarot-spider/): Tarot Spider.
+  - **Guests** play as before; everything is saved in the browser. The menu
+    and the interlude offer "Sign in with SomaJewel".
+  - **Signed in**, stats, settings and readings are saved to
+    `wp_usp_ts_data` (`tarot-spider/api.php`, which creates the table) and
+    follow you to any device. The first sign-in uploads what that browser
+    has; after that the server's copy wins. The game in progress stays in
+    the browser.
+  - **Interstitial:** in the interlude, choosing the somatic option ("Three
+    more slow breaths") shows SomaJewel's mood check. Picking a mood logs
+    it; the note starts with your reflection from that game's reading.

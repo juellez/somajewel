@@ -207,7 +207,7 @@ return [
             'declaration'       => 'Declaration',
             'new_declaration'   => 'New',
             'skill'             => 'What are you practicing?',
-            'mood'              => 'Mood check: What do you notice in your body now and how would you describe that in one word (or a few)?',
+            'mood'              => 'Mood check: Take a moment to notice what\'s alive for you now, in your body, after completing your intentional practice. How would you describe it in one word (or a few)?',
             'note'              => 'Optional note',
             'save'              => 'Log practice',
         ],

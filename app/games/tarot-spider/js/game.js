@@ -8,7 +8,20 @@ function load(key, fallback) {
   try { const v = localStorage.getItem(key); return v ? { ...fallback, ...JSON.parse(v) } : { ...fallback }; }
   catch { return { ...fallback }; }
 }
-function store(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* storage unavailable */ } }
+function store(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* storage unavailable */ }
+  if (key !== KEY.game) saveHooks.forEach((fn) => fn()); // stats, settings, readings: sync (js/sync.js)
+}
+const saveHooks = new Set();
+/** Called after stats, settings or readings are saved. */
+export function onSave(fn) { saveHooks.add(fn); }
+
+/** Takes the server's copy of stats, settings and readings (signed in). */
+export function adoptSaved(data) {
+  if (data.stats && typeof data.stats === 'object') { Object.assign(stats, data.stats); try { localStorage.setItem(KEY.stats, JSON.stringify(stats)); } catch { /* */ } }
+  if (data.settings && typeof data.settings === 'object') { Object.assign(settings, data.settings); try { localStorage.setItem(KEY.settings, JSON.stringify(settings)); } catch { /* */ } }
+  if (Array.isArray(data.readings)) { try { localStorage.setItem('ts.readings', JSON.stringify(data.readings)); } catch { /* */ } }
+}
 
 export const settings = load(KEY.settings, { suits: 2, theme: 'rosa', back: 'lotus', dealRule: 'gentle', checkin: 20, mantra: 0 });
 export const stats = load(KEY.stats, { played: 0, won: 0, lost: 0, restarts: 0, timeMs: 0, tasks: 0, breaths: 0 });
@@ -138,8 +151,13 @@ export function autoMove(from, i) {
   const dests = destinations(G.cols, from, i);
   if (G.holdOn && !G.hold && i === G.cols[from].length - 1) dests.push('H');
   if (!dests.length) return false;
+  // A move that turns up a new card (or completes a suit) changes the board, so it
+  // stands: the next double-tap is a fresh move (e.g. onto the card just turned up),
+  // not "try the next spot / go back".
+  const turnsUp = i > 0 && !G.cols[from][i - 1].up;
+  const found = G.found.length;
   act(() => rawMove(from, i, dests[0]));
-  auto = { id: card.id, from, i, dests, idx: 0, seq };
+  auto = turnsUp || G.found.length !== found ? null : { id: card.id, from, i, dests, idx: 0, seq };
   emit({ type: 'move' });
   return true;
 }
