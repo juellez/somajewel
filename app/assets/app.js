@@ -102,7 +102,7 @@
 
   /** An API error code as a sentence, or the general "not saved". */
   function errorText(code) {
-    const text = t(`errors.${code}`, { max: state.max_declarations });
+    const text = t(`errors.${code}`, { max: code === 'short_name_long' ? state.short_name_max : state.max_declarations });
     return text === `errors.${code}` ? t('app.save_error') : text;
   }
 
@@ -779,6 +779,36 @@
     return el('div', { class: 'decl-form' }, node, el('div', { class: 'decl-form__actions' }, save, cancel), error);
   }
 
+  /** A declaration's short name as a small tag, e.g. "Voice" (null when it has none). */
+  function declarationTag(short) {
+    return short ? el('span', { class: 'decl-tag', text: short }) : null;
+  }
+
+  /** Edits a declaration's short name in place: a short field with Save and Cancel. Empty clears it. */
+  function shortNameForm(decl, { onCancel }) {
+    const id = `short-${decl.id}`;
+    const field = el('input', { class: 'field', id, type: 'text', maxlength: String(state.short_name_max), placeholder: t('declarations.short_placeholder'), autocomplete: 'off' });
+    field.value = decl.short || '';
+    const error = el('p', { class: 'form-error', 'aria-live': 'polite' });
+    const save = el('button', { class: 'btn btn--small', type: 'button', text: t('declarations.save_refined') });
+    const cancel = el('button', { class: 'link', type: 'button', text: t('declarations.cancel') });
+    cancel.addEventListener('click', onCancel);
+    const submit = () => withButton(save, error, async () => {
+      const short = field.value.trim();
+      const res = await api('declaration_short_name', { method: 'POST', body: { id: decl.id, short_name: short } });
+      state = res.state;
+      render();
+      toast(short ? t('declarations.short_saved') : t('declarations.short_cleared'));
+    });
+    save.addEventListener('click', submit);
+    field.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    setTimeout(() => field.focus(), 0);
+    return el('div', { class: 'decl-form' },
+      el('label', { class: 'question__hint', for: id, text: t('declarations.short_label', { max: state.short_name_max }) }),
+      el('div', { class: 'decl-form__row' }, field, save, cancel),
+      error);
+  }
+
   /** "47 reps" and a bar toward 300 (then 3,000), or "Embodied". */
   function declarationMeter(p) {
     const reps = p.count === 1 ? t('declarations.one_rep') : t('declarations.reps', { n: p.count.toLocaleString() });
@@ -829,15 +859,21 @@
       const row = el('li', { class: 'decl' });
       const show = () => {
         const refine = el('button', { class: 'link', type: 'button', text: t('declarations.refine') });
+        const short = el('button', { class: 'link', type: 'button', text: t('declarations.short_name') });
         const retire = el('button', { class: 'link', type: 'button', text: t('declarations.retire') });
         refine.addEventListener('click', () => row.replaceChildren(declarationForm(d, { onCancel: show })));
+        short.addEventListener('click', () => row.replaceChildren(
+          el('p', { class: 'decl__text', text: d.text }),
+          declarationMeter(d.progress),
+          shortNameForm(d, { onCancel: show })));
         retire.addEventListener('click', () => {
           if (confirm(t('declarations.retire_confirm'))) declarationAction('declaration_retire', d.id, t('declarations.retired'));
         });
         row.replaceChildren(
           el('p', { class: 'decl__text', text: d.text }),
+          d.short ? el('div', {}, declarationTag(d.short)) : null,
           declarationMeter(d.progress),
-          el('div', { class: 'decl__actions' }, refine, retire));
+          el('div', { class: 'decl__actions' }, refine, short, retire));
       };
       show();
       return row;

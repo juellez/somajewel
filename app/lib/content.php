@@ -236,6 +236,7 @@ function usp_build_state(int $user_id): array
         return [
             'id'       => $id,
             'text'     => $d['text'],
+            'short'    => $d['short_name'] ?: null,
             'progress' => usp_declaration_progress($reps['declarations'][$id] ?? 0),
             'skills'   => $skills,
         ];
@@ -287,6 +288,7 @@ function usp_build_state(int $user_id): array
         'declarations'     => $declarations,
         'retired'          => $retired,
         'max_declarations' => USP_MAX_DECLARATIONS,
+        'short_name_max'   => USP_SHORT_NAME_MAX,
         'last_declaration' => $last_declaration ?: null,
         'rituals'          => $rituals,
         'clearing'         => $content['clearing'],
