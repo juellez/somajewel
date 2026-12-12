@@ -1,0 +1,14 @@
+{
+ "present": {
+  "label": "What's present",
+  "hint": "Already here, or presenting now"
+ },
+ "unfolding": {
+  "label": "What's unfolding",
+  "hint": "In process, with advice"
+ },
+ "leads": {
+  "label": "Where it leads",
+  "hint": "What waits if you heed the advice"
+ }
+}

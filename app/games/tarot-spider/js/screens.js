@@ -1,0 +1,352 @@
+// Shuffle ritual, altar, interlude, menu, toasts and the check-in pill.
+import * as game from './game.js';
+import { stir } from './deck.js';
+import { render } from './ui.js';
+import { backArt, isFull } from './art.js';
+
+const $ = (id) => document.getElementById(id);
+let content = { majors: [], mantras: [], tasks: [], positions: {} };
+export function setContent(c) { content = c; }
+
+// ---------- toast ----------
+let toastTimer = null;
+export function toast(text, action, onAction) {
+  $('toast-text').textContent = text;
+  const btn = $('toast-act');
+  btn.hidden = !action;
+  if (action) { btn.textContent = action; btn.onclick = () => { $('toast').hidden = true; onAction(); }; }
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, action ? 9000 : 3200);
+}
+
+// ---------- check-in pill ----------
+let pillTimer = null;
+export function checkIn(minutes) {
+  $('pill-text').textContent = `${minutes} min in · how's your breath?`;
+  $('pill').hidden = false;
+  clearTimeout(pillTimer);
+  pillTimer = setTimeout(() => { $('pill').hidden = true; }, 15000);
+}
+$('pill-x').onclick = () => { $('pill').hidden = true; };
+$('toast-x').onclick = () => { $('toast').hidden = true; clearTimeout(toastTimer); };
+$('toast-text').onclick = () => { $('toast').hidden = true; clearTimeout(toastTimer); };
+
+// ---------- sheets ----------
+document.querySelectorAll('.sheet').forEach((s) => {
+  s.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) { s.hidden = true; return; }
+    // Ignore the click from the same tap that opened this sheet (on phones it lands on the backdrop).
+    if (e.target === s && performance.now() - (+s.dataset.openedAt || 0) > 450) s.hidden = true;
+  });
+});
+
+// ---------- shuffle ritual ----------
+let deck = null, shuffling = false, mixes = 0, raf = 0, lastTap = 0, shuffleMs = 0, lastFrame = 0;
+const FULL_SHUFFLE_MS = 700; // one "full shuffle" per animation cycle, at a human pace
+
+export function openShuffle() {
+  deck = game.freshDeck();
+  shuffling = false; mixes = 0; shuffleMs = 0;
+  $('sh-deck').classList.remove('shuffling');
+  $('sh-count').innerHTML = '&nbsp;';
+  const mark = document.querySelector('#sh-deck .sh-card:nth-child(4)');
+  document.querySelectorAll('#sh-suits button').forEach((b) => b.classList.toggle('on', +b.dataset.v === game.settings.suits));
+  mark.innerHTML = `<span class="sh-mark ${isFull(game.settings.back) ? 'full' : ''}">${backArt(game.settings.back)}</span>`;
+  $('shuffle').hidden = false;
+}
+
+// The deck is already fairly shuffled when this screen opens; while shuffling we keep mixing
+// (random swaps), so the moment you stop picks the deal. The counter shows full shuffles at a human pace.
+function loop(now) {
+  if (!shuffling) return;
+  if (lastFrame) shuffleMs += now - lastFrame;
+  lastFrame = now;
+  stir(deck, 7);
+  mixes += 7;
+  const n = Math.floor(shuffleMs / FULL_SHUFFLE_MS);
+  $('sh-count').textContent = n ? `${n} full shuffle${n === 1 ? '' : 's'}` : 'shuffling…';
+  raf = requestAnimationFrame(loop);
+}
+
+function toggleShuffle() {
+  shuffling = !shuffling;
+  $('sh-deck').classList.toggle('shuffling', shuffling);
+  lastFrame = 0;
+  if (shuffling) raf = requestAnimationFrame(loop); else cancelAnimationFrame(raf);
+}
+
+function dealNow() {
+  shuffling = false; cancelAnimationFrame(raf);
+  $('shuffle').hidden = true;
+  game.startGame(deck);
+}
+
+$('sh-deck').addEventListener('click', () => {
+  const now = performance.now();
+  if (now - lastTap < 350) { lastTap = 0; dealNow(); return; }
+  lastTap = now;
+  toggleShuffle();
+});
+$('sh-deal').onclick = dealNow;
+$('sh-suits').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  game.settings.suits = +b.dataset.v;
+  game.saveSettings();
+  shuffling = false; cancelAnimationFrame(raf);
+  openShuffle();
+});
+
+// ---------- major card faces ----------
+// If a major has an "image" in content/majors.json, the art shows with a small caption; otherwise numeral + name.
+function majorInner(m) {
+  if (m.image) return { cls: 'art', html: `<img src="${escAttr(m.image)}" alt=""><span class="cap"><b>${escAttr(m.numeral)}</b><small>${escAttr(m.name.toUpperCase())}</small></span>` };
+  return { cls: '', html: `<b>${escAttr(m.numeral)}</b><hr><small>${escAttr(m.name.toUpperCase())}</small>` };
+}
+function escAttr(t) { return String(t).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+
+// ---------- altar ----------
+let altarSel = null;
+export function openAltar() {
+  const G = game.G;
+  if (!G) return;
+  // Slots fill in the order the majors turned up: 1st, 2nd, 3rd, then the empty spots.
+  const shown = G.altar.filter((a) => a.shown).sort((a, b) => (a.order || 0) - (b.order || 0));
+  const slots = [...shown, ...G.altar.filter((a) => !a.shown)];
+  if (!shown.some((a) => a.n === altarSel)) altarSel = shown.length ? shown[shown.length - 1].n : null;
+  const cards = $('altar-cards');
+  cards.innerHTML = slots.map((a) => {
+    if (!a.shown) return `<div class="altar-blank" aria-label="Not yet revealed"></div>`;
+    const m = content.majors[a.n];
+    const f = majorInner(m);
+    return `<button class="major ${f.cls} ${a.n === altarSel ? 'on' : ''}" data-n="${a.n}" aria-label="View ${escAttr(m.numeral)} ${escAttr(m.name)}">${f.html}</button>`;
+  }).join('');
+  cards.querySelectorAll('button.major').forEach((b) => { b.onclick = () => { altarSel = +b.dataset.n; openAltar(); }; });
+  const m = altarSel !== null ? content.majors[altarSel] : null;
+  $('altar-detail').innerHTML = m
+    ? `<div class="detail"><div class="nm"><b>${m.numeral}</b><span>${m.name.toUpperCase()}</span></div><div class="kw">${m.keywords}</div><p>${m.meaning} <em>${m.prompt}</em></p></div>`
+    : `<div class="detail"><p>No majors have turned up yet. They arrive as you deal from the stock.</p></div>`;
+  const waiting = G.altar.filter((a) => !a.shown).length;
+  $('altar-foot').textContent = waiting ? 'Majors turn up as you deal from the stock.' : '';
+  $('altar-foot').hidden = !waiting;
+  if ($('altar').hidden) $('altar').dataset.openedAt = performance.now();
+  $('altar').hidden = false;
+}
+
+// ---------- interlude ----------
+let picked = null;
+export function openInterlude(result) {
+  const G = game.G;
+  const mins = Math.floor((G ? G.elapsed : 0) / 60000), secs = Math.floor(((G ? G.elapsed : 0) % 60000) / 1000);
+  const t = `${mins}:${String(secs).padStart(2, '0')}`;
+  $('il-kicker').textContent = result === 'won' ? 'GAME COMPLETE' : 'GAME ENDED';
+  $('il-sub').textContent = result === 'won' ? `Won in ${t}` : `Played ${t}. Finished is finished.`;
+  const mantras = content.mantras.length ? content.mantras : ['I finish what I begin.'];
+  $('il-mantra').textContent = mantras[game.settings.mantra % mantras.length];
+  game.settings.mantra++; game.saveSettings();
+  const pool = [...content.tasks];
+  const three = [];
+  while (three.length < 3 && pool.length) three.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  const options = [...three.map((t2) => ({ label: t2, kind: 'task' })), { label: 'Three more slow breaths', kind: 'breath', tag: 'somatic' }];
+  picked = null;
+  const box = $('il-tasks');
+  box.innerHTML = options.map((o, k) => `<button class="task" data-k="${k}"><span class="dot"></span><span>${o.label}</span>${o.tag ? `<span class="tag">${o.tag}</span>` : ''}</button>`).join('');
+  box.querySelectorAll('.task').forEach((b) => {
+    b.onclick = () => {
+      const k = +b.dataset.k;
+      picked = picked === k ? null : k;
+      box.querySelectorAll('.task').forEach((x) => x.classList.toggle('on', +x.dataset.k === picked));
+      $('il-go').disabled = picked === null;
+      $('il-go').textContent = picked === null ? 'Choose one to deal again' : 'Done · deal again';
+    };
+  });
+  $('il-go').disabled = true;
+  $('il-go').textContent = 'Choose one to deal again';
+  $('il-go').onclick = () => {
+    if (picked === null) return;
+    if (options[picked].kind === 'breath') game.stats.breaths++; else game.stats.tasks++;
+    game.saveStats();
+    $('interlude').hidden = true;
+    openShuffle();
+  };
+  const s = game.stats;
+  $('il-today').textContent = `All time · ${s.played} played · ${s.won} won · ${s.tasks} tiny things · ${s.breaths} breaths`;
+  $('interlude').hidden = false;
+  $('interlude').scrollTop = 0;
+}
+
+// breath word follows the animation
+setInterval(() => {
+  const t = (performance.now() % 10000) / 10000;
+  $('breath-word').textContent = t < 0.4 ? 'IN' : t < 0.55 ? 'HOLD' : 'OUT';
+}, 200);
+
+// ---------- menu ----------
+function fmtTime(ms) {
+  const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
+  return h ? `${h}h ${m}m` : `${m}m`;
+}
+
+export function openMenu() {
+  document.querySelectorAll('#menu .seg').forEach((seg) => {
+    const key = seg.dataset.opt;
+    seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', String(game.settings[key]) === b.dataset.v));
+  });
+  const s = game.stats;
+  const cells = [
+    [fmtTime(s.timeMs), 'time played'], [s.played, 'games played'], [s.won, 'won'], [s.lost, 'lost'],
+    [s.restarts, 'restarted'], [s.tasks, 'tiny things done'], [s.breaths, 'breaths taken']
+  ];
+  const by = s.bySuits || {};
+  [1, 2, 4].forEach((n) => { const b = by[n] || { played: 0, won: 0 }; cells.push([`${b.won} / ${b.played}`, `${n} suit${n > 1 ? 's' : ''} · won / played`]); });
+  $('stats').innerHTML = cells.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('menu').hidden = false;
+}
+
+document.querySelectorAll('#menu .seg').forEach((seg) => {
+  seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const key = seg.dataset.opt;
+    const v = b.dataset.v;
+    game.settings[key] = (key === 'suits' || key === 'checkin') ? +v : v;
+    game.saveSettings();
+    if (key === 'theme') document.body.dataset.theme = v;
+    openMenu();
+    render();
+  });
+});
+
+$('mn-new').onclick = () => {
+  $('menu').hidden = true;
+  if (game.G && game.G.status === 'play' && game.G.moves > 0) { game.endGame(); openReading('lost'); }
+  else openShuffle();
+};
+$('mn-restart').onclick = () => { $('menu').hidden = true; game.restartDeal(); };
+$('mn-readings').onclick = () => { $('menu').hidden = true; openReadingsList(); };
+
+// ---------- reading ----------
+const POS = ['present', 'unfolding', 'leads'];
+const esc = (t) => String(t).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+let current = null;   // reading being shown
+let afterReading = null;
+
+function fmtClock(ms) { const m = Math.floor(ms / 60000), s2 = Math.floor((ms % 60000) / 1000); return `${m}:${String(s2).padStart(2, '0')}`; }
+function fmtDate(iso) { return new Date(iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); }
+function promptFor(m, pos) { return (m.prompts && m.prompts[pos]) || m.prompt; }
+function posLabel(p) { return (content.positions[p] && content.positions[p].label) || p; }
+
+// Older readings stored plain card numbers; newer ones store {n, state}.
+function cardsOf(r) { return r.cards.map((c) => (typeof c === 'number' ? { n: c, state: 'revealed' } : c)); }
+
+function readingText(r) {
+  const lines = [`Tarot Spider reading · ${fmtDate(r.at)}`, `${r.result === 'won' ? 'Won' : 'Played'} in ${fmtClock(r.elapsed)}`, ''];
+  cardsOf(r).forEach((c, k) => {
+    if (c.state === 'hidden') { lines.push(`${k + 1}. ${posLabel(POS[k])}: not revealed this game`, ''); return; }
+    const m = content.majors[c.n];
+    lines.push(`${k + 1}. ${posLabel(POS[k])}: ${m.numeral} ${m.name}${c.state === 'peeked' ? ' (peeked)' : ''}`);
+    lines.push(m.positions ? m.positions[POS[k]] : '');
+    lines.push(m.keywords);
+    lines.push(`Reflect: ${promptFor(m, POS[k])}`);
+    lines.push('');
+  });
+  if (r.journal && r.journal.trim()) { lines.push('My reflection:'); lines.push(r.journal.trim()); }
+  return lines.join('\n');
+}
+
+function showReading(r, then) {
+  current = r; afterReading = then;
+  $('rd-sub').textContent = `${fmtDate(r.at)} · ${r.result === 'won' ? 'won in' : 'played'} ${fmtClock(r.elapsed)}`;
+  renderReadingCards(r);
+  $('rd-journal').value = r.journal || '';
+  $('rd-go').textContent = then ? 'Save and continue' : 'Save';
+  updateDayOne();
+  $('reading').hidden = false;
+  $('reading').scrollTop = 0;
+}
+
+function renderReadingCards(r) {
+  const cards = cardsOf(r);
+  $('rd-cards').innerHTML = cards.map((c, k) => {
+    const pos = `<div class="pos">${esc(posLabel(POS[k]).toUpperCase())}</div>`;
+    if (c.state === 'hidden') return `<div class="rd-slot">${pos}<div class="major hidden ${isFull(game.settings.back) ? 'full' : ''}">${backArt(game.settings.back)}<small>NOT REVEALED</small></div></div>`;
+    const m = content.majors[c.n];
+    const f = majorInner(m);
+    return `<div class="rd-slot">${pos}<div class="major ${f.cls} ${c.state === 'peeked' ? 'peeked' : ''}">${f.html}</div>${c.state === 'peeked' ? '<div class="peek-tag">PEEKED</div>' : ''}</div>`;
+  }).join('');
+  $('rd-positions').innerHTML = cards.map((c, k) => {
+    const head = `<b>${k + 1} · ${esc(posLabel(POS[k]).toUpperCase())}</b>`;
+    if (c.state === 'hidden') {
+      return `<div class="rd-pos"><div class="t">${head}<span>Not revealed this game</span></div><p class="q">This card stayed in the stock. You can leave it there, or take a peek.</p><button class="ghost peek" data-k="${k}">Peek</button></div>`;
+    }
+    const m = content.majors[c.n];
+    const text = m.positions ? m.positions[POS[k]] : m.meaning;
+    return `<div class="rd-pos"><div class="t">${head}<span>${esc(m.numeral)} ${esc(m.name)}${c.state === 'peeked' ? ' · peeked' : ''}</span></div><div class="kw">${esc(m.keywords)}</div><p>${esc(text)}</p><div class="q">${esc(promptFor(m, POS[k]))}</div></div>`;
+  }).join('');
+  $('rd-positions').querySelectorAll('.peek').forEach((b) => {
+    b.onclick = () => {
+      const k = +b.dataset.k;
+      r.cards = cardsOf(r);
+      r.cards[k].state = 'peeked';
+      r.journal = $('rd-journal').value;
+      game.saveReading(r);
+      renderReadingCards(r);
+      updateDayOne();
+    };
+  });
+}
+
+function updateDayOne() {
+  if (!current) return;
+  current.journal = $('rd-journal').value;
+  $('rd-dayone').href = `dayone://post?entry=${encodeURIComponent(readingText(current))}&tags=${encodeURIComponent('tarot spider,tarot')}`;
+}
+$('rd-journal').addEventListener('input', updateDayOne);
+
+$('rd-copy').onclick = async () => {
+  updateDayOne();
+  const text = readingText(current);
+  const b = $('rd-copy');
+  b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
+  const done = () => { b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = 'Copy reading'; }, 1600); };
+  try { await navigator.clipboard.writeText(text); done(); }
+  catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch { toast('Copy was blocked here. Use Open in Day One instead.'); }
+    ta.remove();
+  }
+};
+$('rd-dayone').addEventListener('click', (e) => { const a = e.currentTarget; a.classList.remove('flash'); void a.offsetWidth; a.classList.add('flash'); updateDayOne(); game.saveReading(current); });
+
+$('rd-go').onclick = () => {
+  updateDayOne();
+  game.saveReading(current);
+  $('reading').hidden = true;
+  if (afterReading) afterReading();
+  else toast('Reading saved.');
+};
+
+export function openReading(result) {
+  const G = game.G;
+  if (!G) { openInterlude(result); return; }
+  // Only the majors that turned up on their own count; the rest stay face down (peek is optional).
+  const shown = G.altar.filter((a) => a.shown).sort((a, b) => (a.order || 0) - (b.order || 0));
+  const waiting = G.altar.filter((a) => !a.shown);
+  const cards = [...shown.map((a) => ({ n: a.n, state: 'revealed' })), ...waiting.map((a) => ({ n: a.n, state: 'hidden' }))];
+  const r = { id: Date.now().toString(36), at: new Date().toISOString(), result, elapsed: G.elapsed, moves: G.moves, suits: G.suits, cards, journal: '' };
+  game.saveReading(r);
+  showReading(r, () => openInterlude(result));
+}
+
+export function openReadingsList() {
+  const all = game.loadReadings();
+  $('rd-list').innerHTML = all.length
+    ? all.map((r) => `<button class="rd-item" data-id="${esc(r.id)}"><b>${cardsOf(r).map((c) => (c.state === 'hidden' ? '(face down)' : esc(content.majors[c.n].name))).join(' · ')}</b><span>${esc(fmtDate(r.at))}${r.journal && r.journal.trim() ? ' · has reflection' : ''}</span></button>`).join('')
+    : '<p class="sub">No readings yet. Finish a game and your three majors become your first reading.</p>';
+  $('rd-list').querySelectorAll('.rd-item').forEach((b) => {
+    b.onclick = () => { const r = all.find((x) => x.id === b.dataset.id); $('readings').hidden = true; if (r) showReading(r, null); };
+  });
+  $('readings').hidden = false;
+}
