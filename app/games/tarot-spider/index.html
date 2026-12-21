@@ -87,14 +87,26 @@
     <div class="il-head"><div class="kicker">YOUR READING</div><div class="sub" id="rd-sub"></div></div>
     <div id="rd-cards"></div>
     <div id="rd-positions"></div>
-    <label class="rd-label" for="rd-journal">Your reflection</label>
-    <textarea id="rd-journal" rows="5" placeholder="What came up? A word, a feeling, a next step..."></textarea>
+    <label class="rd-field">
+      <span class="rd-label">Title</span>
+      <span class="rd-hint">What would you name this reading?</span>
+      <input type="text" id="rd-title" maxlength="80" autocomplete="off">
+    </label>
+    <div class="rd-field">
+      <label class="rd-label" for="rd-journal">Reflection</label>
+      <p class="rd-questions" id="rd-questions"></p>
+      <textarea id="rd-journal" rows="5"></textarea>
+    </div>
     <div class="rd-actions">
       <button class="ghost" id="rd-copy">Copy Reading</button>
       <a class="ghost" id="rd-dayone" href="#">Open in Day One</a>
     </div>
-    <button class="primary" id="rd-go">Save and Continue</button>
-    <div class="sub center" id="rd-note">Readings are saved on this device. Find them in Menu › Past readings.</div>
+    <button class="primary" id="rd-go">Save Reading</button>
+    <a href="#" class="il-skip" id="rd-skip">Continue Without Saving</a>
+    <div class="rd-confirm" id="rd-confirm" hidden>
+      <p>Let this reflection go?</p>
+      <div><a href="#" id="rd-keep">Save It</a><a href="#" id="rd-letgo">Let It Go</a></div>
+    </div>
   </div>
 </section>
 
@@ -104,6 +116,7 @@
     <div class="grab"></div>
     <div class="sheet-head">
       <div class="kicker">PAST READINGS</div>
+      <button class="rd-export" id="rd-export">Export</button>
       <button class="close" data-close aria-label="Close past readings"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
     </div>
     <div id="rd-list"></div>
