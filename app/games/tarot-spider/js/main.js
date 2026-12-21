@@ -26,6 +26,8 @@ function updateMeta() {
 
 async function boot() {
   await sync.start(); // signed in with SomaJewel? then your saved stats and settings come along
+  const appName = sync.current().app_name;
+  if (appName) { const h = $('btn-home'); h.setAttribute('aria-label', appName); h.title = appName; }
   document.body.dataset.theme = game.settings.theme;
   installBacks();
   const [majors, mantras, tasks, positions] = await Promise.all([

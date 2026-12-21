@@ -52,7 +52,12 @@ function emit(evt) { listeners.forEach((fn) => fn(evt)); }
 
 export let G = null;          // current game
 let initial = null;           // snapshot right after the deal, for "restart this deal"
-let history = [];             // undo stack of snapshots
+// Undo: the moves since `base` (the deal, or wherever a saved game without a
+// move list picked up). Saved with the game, so undo survives a reload or a
+// trip to SomaJewel and back. Undo rebuilds the board from base minus the last move.
+let base = null;
+let log = [];
+let replaying = false;
 let seq = 0;                  // bumps on every action
 let auto = null;              // double-tap cycling memory
 
@@ -63,7 +68,7 @@ export function freshDeck() { return shuffle(buildMinors(settings.suits)); }
 export function startGame(deck) {
   G = { ...dealFrom(deck, pickMajors(3)), moves: 0, elapsed: 0, status: 'play', suits: settings.suits, holdOn: settings.suits === 4, hold: null };
   initial = snap();
-  history = [];
+  base = initial; log = [];
   auto = null;
   save();
   emit({ type: 'deal' });
@@ -75,19 +80,26 @@ export function resume() {
     if (!raw) return false;
     const saved = JSON.parse(raw);
     if (!saved.G || saved.G.status !== 'play') return false;
-    G = saved.G; initial = saved.initial; history = [];
+    G = saved.G; initial = saved.initial;
+    // Saved before move lists existed: undo starts from here.
+    if (Array.isArray(saved.log) && saved.base) { base = saved.base; log = saved.log; }
+    else { base = snap(); log = []; }
     return true;
   } catch { return false; }
 }
 
-function save() { store(KEY.game, { G, initial }); }
+function save() { store(KEY.game, { G, initial, base, log }); }
 
-function act(fn) {
-  history.push(snap());
-  if (history.length > 400) history.shift();
-  fn();
-  seq++;
+// Every board change goes through here, as a small op that can be replayed.
+function apply(op) {
+  if (op.t === 'm') rawMove(op.from, op.i, op.to);
+  else if (op.t === 'd') rawDeal();
   settle();
+}
+function act(op) {
+  log.push(op);
+  apply(op);
+  seq++;
   save();
 }
 
@@ -107,6 +119,7 @@ function settle() {
       cleared = true;
     }
   });
+  if (replaying) return;
   if (cleared) emit({ type: 'cleared' });
   if (G.found.length === 8 && G.status === 'play') {
     G.status = 'won';
@@ -127,7 +140,7 @@ export function move(from, i, to) {
   if (!G || G.status !== 'play' || from === to) return false;
   if (!isRun(G.cols[from], i) || !canDrop(G.cols, G.cols[from][i], to)) return false;
   auto = null;
-  act(() => rawMove(from, i, to));
+  act({ t: 'm', from: from, i: i, to: to });
   emit({ type: 'move' });
   return true;
 }
@@ -142,7 +155,7 @@ export function autoMove(from, i) {
     const next = auto.idx + 1;
     if (next < auto.dests.length) {
       const a = auto;
-      act(() => rawMove(a.from, a.i, a.dests[next]));
+      act({ t: 'm', from: a.from, i: a.i, to: a.dests[next] });
       auto = { ...a, idx: next, seq };
     } else auto = null;
     emit({ type: 'move' });
@@ -156,7 +169,7 @@ export function autoMove(from, i) {
   // not "try the next spot / go back".
   const turnsUp = i > 0 && !G.cols[from][i - 1].up;
   const found = G.found.length;
-  act(() => rawMove(from, i, dests[0]));
+  act({ t: 'm', from: from, i: i, to: dests[0] });
   auto = turnsUp || G.found.length !== found ? null : { id: card.id, from, i, dests, idx: 0, seq };
   emit({ type: 'move' });
   return true;
@@ -184,14 +197,14 @@ export function toHold(from) {
   const col = G.cols[from];
   if (!col.length || !col[col.length - 1].up) return false;
   auto = null;
-  act(() => rawMove(from, col.length - 1, 'H'));
+  act({ t: 'm', from: from, i: col.length - 1, to: 'H' });
   emit({ type: 'move' });
   return true;
 }
 export function fromHold(to) {
   if (!G || G.status !== 'play' || !G.hold || !fitsOn(G.hold, G.cols[to])) return false;
   auto = null;
-  act(() => rawMove('H', 0, to));
+  act({ t: 'm', from: 'H', i: 0, to: to });
   emit({ type: 'move' });
   return true;
 }
@@ -233,35 +246,37 @@ function gapsAllowed() {
 
 export function deal() {
   if (canDeal() !== 'ok') return false;
-  const arrived = [];
+  const shownBefore = G.altar.filter((x) => x.shown).length;
   auto = null;
-  act(() => {
-    for (let c = 0; c < 10; c++) {
-      let x = G.stock.pop();
-      while (x && x.major) {
-        reveal(x.n);
-        arrived.push(x.n);
-        x = G.stock.pop();
-      }
-      if (!x) break;
-      x.up = true;
-      G.cols[c].push(x);
-    }
-    // a major sitting on top of an empty stock still arrives
-    while (G.stock.length && G.stock[G.stock.length - 1].major) {
-      const x = G.stock.pop();
-      reveal(x.n);
-      arrived.push(x.n);
-    }
-    G.moves++;
-  });
+  act({ t: 'd' });
+  const arrived = G.altar.filter((x) => x.shown && x.order > shownBefore).sort((x, y) => x.order - y.order).map((x) => x.n);
   emit({ type: 'deal-row', arrived });
   return true;
 }
 
+function rawDeal() {
+  for (let c = 0; c < 10; c++) {
+    let x = G.stock.pop();
+    while (x && x.major) { reveal(x.n); x = G.stock.pop(); }
+    if (!x) break;
+    x.up = true;
+    G.cols[c].push(x);
+  }
+  // a major sitting on top of an empty stock still arrives
+  while (G.stock.length && G.stock[G.stock.length - 1].major) reveal(G.stock.pop().n);
+  G.moves++;
+}
+
+export function canUndo() { return !!(G && G.status === 'play' && log.length); }
+
 export function undo(silent = false) {
-  if (!history.length || !G || G.status !== 'play') return false;
-  G = JSON.parse(history.pop());
+  if (!canUndo() || !base) return false;
+  const elapsed = G.elapsed; // the clock keeps running through an undo
+  log.pop();
+  G = JSON.parse(base);
+  replaying = true;
+  try { log.forEach(apply); } finally { replaying = false; }
+  G.elapsed = elapsed;
   if (!silent) { auto = null; seq++; save(); emit({ type: 'undo' }); }
   return true;
 }
@@ -288,7 +303,7 @@ export function stockDealsLeft() {
 export function restartDeal() {
   if (!initial) return;
   G = JSON.parse(initial);
-  history = []; auto = null;
+  base = initial; log = []; auto = null;
   stats.restarts++; saveStats();
   save();
   emit({ type: 'deal' });
