@@ -46,6 +46,11 @@ $tabs    = [
     'history'  => [usp_ui('nav.history'), 'calendar-blank'],
 ];
 $app_name = usp_app_name();
+// The games icon opens the game in this window (one game), or Settings, where
+// the games are listed, once there's more than one.
+$games     = usp_games_for($user_id);
+$games_url = count($games) === 1 ? $base . '/' . $games[0]['url'] : '#settings';
+$games_tip = count($games) === 1 ? $games[0]['name'] : usp_ui('nav.games');
 
 header('Cache-Control: no-store');
 ?>
@@ -75,6 +80,9 @@ header('Cache-Control: no-store');
                 <?php endif; ?>
                 <span class="brand__name"><?php echo esc_html($app_name); ?></span>
             </a>
+            <?php if ($games) : ?>
+            <a class="masthead__icon" href="<?php echo esc_url($games_url); ?>" aria-label="<?php echo esc_attr($games_tip); ?>" title="<?php echo esc_attr($games_tip); ?>"><?php echo $svg('cards'); ?></a>
+            <?php endif; ?>
             <a class="masthead__icon" href="#community" data-view="community" aria-label="<?php echo esc_attr(usp_ui('nav.community')); ?>" title="<?php echo esc_attr(usp_ui('nav.community')); ?>"><?php echo $svg('users-three'); ?></a>
             <a class="masthead__icon" href="#declarations" data-view="declarations" aria-label="<?php echo esc_attr(usp_ui('nav.declarations')); ?>" title="<?php echo esc_attr(usp_ui('nav.declarations')); ?>"><?php echo $svg('compass'); ?></a>
             <a class="masthead__icon" href="#settings" data-view="settings" aria-label="<?php echo esc_attr(usp_ui('nav.settings')); ?>" title="<?php echo esc_attr(usp_ui('nav.settings')); ?>"><?php echo $svg('gear-six'); ?></a>

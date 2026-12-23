@@ -115,6 +115,7 @@ return [
             'history'      => 'History',
             'declarations' => 'Declarations',
             'community'    => 'Community',
+            'games'        => 'Games',
             'settings'     => 'Settings',
             'feedback_form' => 'Share Feedback',
             'signed_in_as' => 'Signed in as',
