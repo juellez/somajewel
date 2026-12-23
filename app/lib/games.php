@@ -78,6 +78,7 @@ function usp_game_session(): array
         'login_url' => wp_login_url((string) ($_GET['return'] ?? '')),
         'moods'     => $content['moods'],
         'mood_prompt' => (string) (usp_ui('practice.mood') ?: ''),
+        'app_name'  => usp_app_name(),
     ];
     if ($out['logged_in']) {
         $user_id = get_current_user_id();
