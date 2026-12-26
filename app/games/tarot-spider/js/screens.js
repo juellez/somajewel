@@ -288,6 +288,7 @@ const POS = ['present', 'unfolding', 'leads'];
 const esc = (t) => String(t).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 let current = null;   // reading being shown
 let afterReading = null;
+let saved = null; // what a saved reading held when opened; null for a new one
 
 function fmtClock(ms) { const m = Math.floor(ms / 60000), s2 = Math.floor((ms % 60000) / 1000); return `${m}:${String(s2).padStart(2, '0')}`; }
 function fmtDate(iso) { return new Date(iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); }
@@ -297,8 +298,17 @@ function posLabel(p) { return (content.positions[p] && content.positions[p].labe
 // Older readings stored plain card numbers; newer ones store {n, state}.
 function cardsOf(r) { return r.cards.map((c) => (typeof c === 'number' ? { n: c, state: 'revealed' } : c)); }
 
+// The cards' names, as a reading's title until you give it one.
+function cardTitle(r) {
+  const names = cardsOf(r).filter((c) => c.state !== 'hidden').map((c) => content.majors[c.n].name);
+  return names.length ? names.join(' · ') : 'Face down';
+}
+function titleOf(r) { return (r.title && r.title.trim()) || cardTitle(r); }
+const isSaved = (r) => game.loadReadings().some((x) => x.id === r.id);
+
 function readingText(r) {
   const lines = [`Tarot Spider reading · ${fmtDate(r.at)}`, `${r.result === 'won' ? 'Won' : 'Played'} in ${fmtClock(r.elapsed)}`, ''];
+  if (r.title && r.title.trim()) lines.unshift(r.title.trim());
   cardsOf(r).forEach((c, k) => {
     if (c.state === 'hidden') { lines.push(`${k + 1}. ${posLabel(POS[k])}: not revealed this game`, ''); return; }
     const m = content.majors[c.n];
@@ -317,7 +327,11 @@ function showReading(r, then) {
   $('rd-sub').textContent = `${fmtDate(r.at)} · ${r.result === 'won' ? 'won in' : 'played'} ${fmtClock(r.elapsed)}`;
   renderReadingCards(r);
   $('rd-journal').value = r.journal || '';
-  $('rd-go').textContent = then ? 'Save and Continue' : 'Save';
+  $('rd-title').value = r.title || '';
+  saved = isSaved(r) ? { title: r.title || '', journal: r.journal || '' } : null;
+  $('rd-go').textContent = saved ? 'Save Changes' : 'Save Reading';
+  $('rd-skip').textContent = saved ? 'Close' : 'Continue Without Saving';
+  $('rd-confirm').hidden = true;
   updateDayOne();
   $('reading').hidden = false;
   $('reading').scrollTop = 0;
@@ -325,6 +339,9 @@ function showReading(r, then) {
 
 function renderReadingCards(r) {
   const cards = cardsOf(r);
+  $('rd-title').placeholder = cardTitle(r);
+  // The questions, one after another, above your reflection.
+  $('rd-questions').textContent = cards.map((c, k) => (c.state === 'hidden' ? '' : promptFor(content.majors[c.n], POS[k]))).filter(Boolean).join(' ');
   $('rd-cards').innerHTML = cards.map((c, k) => {
     const pos = `<div class="pos">${esc(posLabel(POS[k]).toUpperCase())}</div>`;
     if (c.state === 'hidden') return `<div class="rd-slot">${pos}<div class="major hidden ${isFull(game.settings.back) ? 'full' : ''}">${backArt(game.settings.back)}<small>NOT REVEALED</small></div></div>`;
@@ -339,15 +356,14 @@ function renderReadingCards(r) {
     }
     const m = content.majors[c.n];
     const text = m.positions ? m.positions[POS[k]] : m.meaning;
-    return `<div class="rd-pos"><div class="t">${head}<span>${esc(m.numeral)} ${esc(m.name)}${c.state === 'peeked' ? ' · peeked' : ''}</span></div><div class="kw">${esc(m.keywords)}</div><p>${esc(text)}</p><div class="q">${esc(promptFor(m, POS[k]))}</div></div>`;
+    return `<div class="rd-pos"><div class="t">${head}<span>${esc(m.numeral)} ${esc(m.name)}${c.state === 'peeked' ? ' · peeked' : ''}</span></div><div class="kw">${esc(m.keywords)}</div><p>${esc(text)}</p></div>`;
   }).join('');
   $('rd-positions').querySelectorAll('.peek').forEach((b) => {
     b.onclick = () => {
       const k = +b.dataset.k;
       r.cards = cardsOf(r);
       r.cards[k].state = 'peeked';
-      r.journal = $('rd-journal').value;
-      game.saveReading(r);
+      if (saved) game.saveReading(r); // a saved reading keeps the peek; a new one waits for Save
       renderReadingCards(r);
       updateDayOne();
     };
@@ -357,9 +373,11 @@ function renderReadingCards(r) {
 function updateDayOne() {
   if (!current) return;
   current.journal = $('rd-journal').value;
+  current.title = $('rd-title').value;
   $('rd-dayone').href = `dayone://post?entry=${encodeURIComponent(readingText(current))}&tags=${encodeURIComponent('tarot spider,tarot')}`;
 }
 $('rd-journal').addEventListener('input', updateDayOne);
+$('rd-title').addEventListener('input', updateDayOne);
 
 $('rd-copy').onclick = async () => {
   updateDayOne();
@@ -375,15 +393,36 @@ $('rd-copy').onclick = async () => {
     ta.remove();
   }
 };
-$('rd-dayone').addEventListener('click', (e) => { const a = e.currentTarget; a.classList.remove('flash'); void a.offsetWidth; a.classList.add('flash'); updateDayOne(); game.saveReading(current); });
+$('rd-dayone').addEventListener('click', (e) => { const a = e.currentTarget; a.classList.remove('flash'); void a.offsetWidth; a.classList.add('flash'); updateDayOne(); });
 
-$('rd-go').onclick = () => {
-  updateDayOne();
-  game.saveReading(current);
+function leaveReading() {
   $('reading').hidden = true;
   if (afterReading) afterReading();
-  else toast('Reading saved.');
+}
+$('rd-go').onclick = () => {
+  updateDayOne();
+  current.title = current.title.trim();
+  game.saveReading(current);
+  const was = saved;
+  leaveReading();
+  if (!afterReading || was) toast('Reading saved.');
 };
+// Leaving without saving: ask first if there's writing that would be lost.
+$('rd-skip').onclick = (e) => {
+  e.preventDefault();
+  updateDayOne();
+  const before = saved || { title: '', journal: '' };
+  const changed = current.title.trim() !== before.title.trim() || current.journal.trim() !== before.journal.trim();
+  if (changed && $('rd-confirm').hidden) {
+    $('rd-confirm').querySelector('p').textContent = saved ? 'Let these changes go?' : 'Let this reflection go?';
+    $('rd-confirm').hidden = false;
+    $('rd-confirm').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    return;
+  }
+  leaveReading();
+};
+$('rd-keep').onclick = (e) => { e.preventDefault(); $('rd-go').click(); };
+$('rd-letgo').onclick = (e) => { e.preventDefault(); leaveReading(); };
 
 export function openReading(result) {
   const G = game.G;
@@ -392,18 +431,69 @@ export function openReading(result) {
   const shown = G.altar.filter((a) => a.shown).sort((a, b) => (a.order || 0) - (b.order || 0));
   const waiting = G.altar.filter((a) => !a.shown);
   const cards = [...shown.map((a) => ({ n: a.n, state: 'revealed' })), ...waiting.map((a) => ({ n: a.n, state: 'hidden' }))];
-  const r = { id: Date.now().toString(36), at: new Date().toISOString(), result, elapsed: G.elapsed, moves: G.moves, suits: G.suits, cards, journal: '' };
-  game.saveReading(r);
+  const r = { id: Date.now().toString(36), at: new Date().toISOString(), result, elapsed: G.elapsed, moves: G.moves, suits: G.suits, cards, title: '', journal: '' };
   showReading(r, () => openInterlude(result));
 }
 
 export function openReadingsList() {
   const all = game.loadReadings();
   $('rd-list').innerHTML = all.length
-    ? all.map((r) => `<button class="rd-item" data-id="${esc(r.id)}"><b>${cardsOf(r).map((c) => (c.state === 'hidden' ? '(face down)' : esc(content.majors[c.n].name))).join(' · ')}</b><span>${esc(fmtDate(r.at))}${r.journal && r.journal.trim() ? ' · has reflection' : ''}</span></button>`).join('')
-    : '<p class="sub">No readings yet. Finish a game and your three majors become your first reading.</p>';
+    ? all.map((r) => `<button class="rd-item" data-id="${esc(r.id)}"><b>${esc(titleOf(r))}</b><span>${esc(fmtDate(r.at))}${r.journal && r.journal.trim() ? ' · has reflection' : ''}</span></button>`).join('')
+    : '<p class="sub">No saved readings yet. After a game, tap Save Reading to keep one here.</p>';
+  $('rd-export').hidden = !all.length;
   $('rd-list').querySelectorAll('.rd-item').forEach((b) => {
     b.onclick = () => { const r = all.find((x) => x.id === b.dataset.id); $('readings').hidden = true; if (r) showReading(r, null); };
   });
   $('readings').hidden = false;
 }
+
+// Export: every saved reading as JSON (for analysis) and CSV (for a spreadsheet).
+function exportRows(all) {
+  return all.map((r) => ({
+    id: r.id,
+    at: r.at,
+    title: (r.title || '').trim(),
+    result: r.result,
+    minutes: Math.round((r.elapsed || 0) / 600) / 100,
+    moves: r.moves ?? null,
+    suits: r.suits ?? null,
+    cards: cardsOf(r).map((c, k) => ({ position: POS[k], n: c.n, numeral: content.majors[c.n].numeral, name: content.majors[c.n].name, state: c.state })),
+    reflection: (r.journal || '').trim(),
+  }));
+}
+function csvOf(rows) {
+  const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const head = ['date', 'title', 'result', 'minutes', 'moves', 'suits'];
+  POS.forEach((p) => head.push(`${p}_card`, `${p}_n`, `${p}_state`));
+  head.push('reflection');
+  const lines = [head.join(',')];
+  rows.forEach((r) => {
+    const cells = [r.at, r.title, r.result, r.minutes, r.moves, r.suits];
+    POS.forEach((p, k) => { const c = r.cards[k] || {}; cells.push(c.name, c.n, c.state); });
+    cells.push(r.reflection);
+    lines.push(cells.map(q).join(','));
+  });
+  return lines.join('\r\n');
+}
+async function sendFiles(files) {
+  // A phone gets the share sheet (Save to Files, AirDrop, Mail); elsewhere, downloads.
+  if (navigator.canShare && navigator.canShare({ files })) {
+    try { await navigator.share({ files, title: 'Tarot Spider readings' }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  files.forEach((f) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(f); a.download = f.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+}
+$('rd-export').onclick = () => {
+  const rows = exportRows(game.loadReadings());
+  const day = new Date().toISOString().slice(0, 10);
+  const json = JSON.stringify({ app: 'tarot-spider', format: 1, exported_at: new Date().toISOString(), positions: POS, readings: rows }, null, 2);
+  sendFiles([
+    new File([json], `tarot-spider-readings-${day}.json`, { type: 'application/json' }),
+    new File([csvOf(rows)], `tarot-spider-readings-${day}.csv`, { type: 'text/csv' }),
+  ]);
+};
