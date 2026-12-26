@@ -303,3 +303,19 @@ body:has(#shuffle:not([hidden])) #meta { visibility: hidden; }
 #btn-home .home-dot { background: #5c1a3e; }
 #title { white-space: nowrap; }
 @media (max-width: 360px) { #title { letter-spacing: 0.16em; } #meta { gap: 8px; } }
+/* Reading: title, then reflection; nothing saved until you choose to. */
+#rd-positions { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 2px 16px; display: flex; flex-direction: column; }
+#rd-positions .rd-pos { background: none; border: 0; border-radius: 0; padding: 14px 0; border-bottom: 1px solid var(--line); }
+#rd-positions .rd-pos:last-child { border-bottom: 0; }
+.rd-field { display: flex; flex-direction: column; gap: 6px; }
+.rd-hint { font-size: 15px; color: var(--sub); }
+#rd-title { width: 100%; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: 18px; padding: 12px 14px; user-select: text; -webkit-user-select: text; }
+#rd-title:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rd-questions { margin: 0; font-size: 15px; line-height: 1.45; font-style: italic; }
+.rd-questions:empty { display: none; }
+.rd-confirm { background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.rd-confirm p { margin: 0; font-size: 15px; }
+.rd-confirm div { display: flex; gap: 18px; font-size: 16px; }
+.rd-confirm a { color: var(--accent); padding: 4px 0; }
+.rd-confirm a + a { color: var(--sub); }
+.rd-export { margin-left: auto; margin-right: 8px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; font-size: 14px; }
