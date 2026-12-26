@@ -11,8 +11,8 @@
 <title>Tarot Spider</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/games/mood-check.css?v=2">
-<link rel="stylesheet" href="css/app.css?v=2">
+<link rel="stylesheet" href="../../assets/games/mood-check.css?v=__BUILD__">
+<link rel="stylesheet" href="css/app.css?v=__BUILD__">
 </head>
 <body data-theme="rosa">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -171,6 +171,21 @@
   </div>
 </section>
 
-<script type="module" src="js/main.js"></script>
+<!-- Every file's address carries the build, so a phone fetches fresh copies
+     after each deploy instead of keeping old ones. The deploy fills in __BUILD__. -->
+<script type="importmap">
+{"imports": {
+  "./js/art.js": "./js/art.js?v=__BUILD__",
+  "./js/backs.generated.js": "./js/backs.generated.js?v=__BUILD__",
+  "./js/deck.js": "./js/deck.js?v=__BUILD__",
+  "./js/game.js": "./js/game.js?v=__BUILD__",
+  "./js/rules.js": "./js/rules.js?v=__BUILD__",
+  "./js/screens.js": "./js/screens.js?v=__BUILD__",
+  "./js/sync.js": "./js/sync.js?v=__BUILD__",
+  "./js/ui.js": "./js/ui.js?v=__BUILD__",
+  "../../assets/games/hub.js": "../../assets/games/hub.js?v=__BUILD__"
+}}
+</script>
+<script type="module" src="js/main.js?v=__BUILD__"></script>
 </body>
 </html>
