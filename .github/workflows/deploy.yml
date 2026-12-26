@@ -90,6 +90,9 @@ jobs:
         run: |
           printf '{"commit":"%s","date":"%s"}\n' "${GITHUB_SHA::7}" "$(date -u +%Y-%m-%dT%H:%MZ)" > app/build.json
           cat app/build.json
+          # Games: version every file address so phones don't keep stale copies.
+          sed -i "s/__BUILD__/${GITHUB_SHA::7}/g" app/games/*/index.html
+          grep -c "${GITHUB_SHA::7}" app/games/*/index.html
 
       - name: Deploy app
         env:

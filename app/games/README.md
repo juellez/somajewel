@@ -49,3 +49,12 @@ See `lib/games.php` and `api.php` (`session`, `interstitial`).
   - **Interstitial:** in the interlude, choosing the somatic option ("Three
     more slow breaths") shows SomaJewel's mood check. Picking a mood logs
     it; the note starts with your reflection from that game's reading.
+
+## Fresh files after each deploy
+
+Phones saved to the home screen keep old copies of a game's files. So in a
+game's `index.html`, every stylesheet, script and module address ends in
+`?v=__BUILD__`, and the deploy replaces `__BUILD__` with the commit. Modules
+are listed in the page's import map, so imports between them get the
+version too: **add each new module file there.** SomaJewel's link to a game
+carries the same `?v=`, so the page itself is fetched fresh.

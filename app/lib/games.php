@@ -193,7 +193,8 @@ function usp_games_for(int $user_id): array
         'name'        => $g['name'],
         'description' => $g['description'],
         'icon'        => $g['icon'],
-        'url'         => 'games/' . $g['id'] . '/',
+        // ?v= changes with each deploy, so the game's page is fetched fresh.
+        'url'         => 'games/' . $g['id'] . '/?v=' . rawurlencode(usp_build()['commit']),
         'last'        => $last[$g['id']] ?? null,
     ], usp_games()));
 }
