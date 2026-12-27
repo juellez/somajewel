@@ -4,6 +4,7 @@ import { stir } from './deck.js';
 import { render } from './ui.js';
 import { backArt, isFull } from './art.js';
 import * as hub from '../../../assets/games/hub.js';
+import { analyze, periodStart } from './analyzer.js';
 
 const $ = (id) => document.getElementById(id);
 let content = { majors: [], mantras: [], tasks: [], positions: {} };
@@ -463,15 +464,110 @@ export function openReading(result, delay = 0) {
   if (delay) setTimeout(show, delay); else show();
 }
 
-export function openReadingsList() {
-  const all = game.loadReadings();
+// ---------- readings: Journal | Themes ----------
+let rdTab = 'journal';
+let themeDays = 0; // 0 = all time
+
+const cap = (w) => (w ? w[0].toUpperCase() + w.slice(1) : '');
+const shortName = (n) => content.majors[n].name.replace(/^The /, '');
+
+function thumbs(r) {
+  return cardsOf(r).map((c) => (c.state === 'hidden'
+    ? '<i class="th back" aria-hidden="true"></i>'
+    : `<i class="th${c.state === 'peeked' ? ' peek' : ''}" aria-hidden="true">${esc(content.majors[c.n].numeral)}</i>`)).join('');
+}
+
+function renderJournal(all) {
   $('rd-list').innerHTML = all.length
-    ? all.map((r) => `<button class="rd-item" data-id="${esc(r.id)}"><b>${esc(titleOf(r))}</b><span>${esc(fmtDate(r.at))}${r.journal && r.journal.trim() ? ' · has reflection' : ''}</span></button>`).join('')
+    ? all.map((r) => {
+      const how = r.result === 'won' ? `Won ${fmtClock(r.elapsed)}` : 'Called it';
+      const note = (r.journal || '').trim();
+      return `<button class="rd-item" data-id="${esc(r.id)}"><span class="rd-thumbs">${thumbs(r)}</span><span class="rd-text"><b>${esc(titleOf(r))}</b><span>${esc(fmtDate(r.at))} · ${how}</span>${note ? `<em>${esc(note)}</em>` : ''}</span></button>`;
+    }).join('')
     : '<p class="sub">No saved readings yet. After a game, tap Save Reading to keep one here.</p>';
-  $('rd-export').hidden = !all.length;
   $('rd-list').querySelectorAll('.rd-item').forEach((b) => {
     b.onclick = () => { const r = all.find((x) => x.id === b.dataset.id); $('readings').hidden = true; if (r) showReading(r, null); };
   });
+}
+
+// One count against its chance range: the band is the range, the line is the count.
+function band(x, max) {
+  const pc = (v) => Math.max(0, Math.min(100, (v / max) * 100));
+  return `<div class="band ${x.state}"><span class="range" style="left:${pc(x.lo)}%;width:${pc(x.hi) - pc(x.lo)}%"></span><span class="bar" style="width:${pc(x.count)}%"></span><span class="num" style="left:${pc(x.count)}%">${x.count}</span></div>`;
+}
+const scaleOf = (rows) => Math.max(1, ...rows.map((x) => Math.max(x.hi, x.count))) * 1.15;
+
+function cardAttr(n) {
+  const c = content.corr, m = c.majors[n];
+  const parts = [];
+  if (c.signs[m.attr]) parts.push(cap(m.attr), cap(c.signs[m.attr]));
+  else parts.push(cap(m.attr));
+  parts.push(m.letter);
+  parts.push(m.between.map((s) => c.sefirot[s - 1].name).join('–'));
+  return parts.join(' · ');
+}
+
+function themeRow(x, label, sub, copy, max) {
+  const extra = x.state === 'above' ? copy.high : x.state === 'below' ? copy.low : '';
+  return `<div class="th-row ${x.state}"><div class="th-label">${label}${sub ? `<span> · ${esc(sub)}</span>` : ''}</div>${band(x, max)}<p class="th-about">${esc(copy.synopsis)}</p>${extra ? `<p class="th-note">${esc(extra)}</p>` : ''}</div>`;
+}
+
+function renderThemes(all) {
+  const box = $('rd-themes');
+  const { corr, themes } = content;
+  if (!corr || !themes) { box.innerHTML = '<p class="sub">Themes couldn’t load. Try again in a moment.</p>'; return; }
+  const a = analyze(all, corr, { since: periodStart(themeDays) });
+  const chips = [[30, '30 Days'], [90, '90 Days'], [0, 'All Time']]
+    .map(([d, t]) => `<button class="th-chip" data-days="${d}" aria-pressed="${d === themeDays}">${t}</button>`).join('');
+  let html = `<div class="th-chips">${chips}</div><p class="sub">${a.readings} reading${a.readings === 1 ? '' : 's'} · ${a.cards} card${a.cards === 1 ? '' : 's'}</p>`;
+  if (!a.enough) {
+    html += `<p class="th-wait">Themes appear after 6 readings${a.readings ? `. ${6 - a.readings} to go` : ''}.</p>`;
+  } else {
+    html += '<div class="th-key"><span><i class="k-range"></i>Chance range</span><span><i class="k-in"></i>Within</span><span><i class="k-out"></i>Outside</span></div>';
+    // Cards outside their chance range
+    const out = a.outside;
+    const outMax = scaleOf(out.length ? out : a.majors);
+    html += '<section class="th-sec"><h3 class="kicker">OUTSIDE CHANCE RANGE</h3>' + (out.length
+      ? out.map((x) => {
+        const n = Number(x.key.slice(1));
+        return `<div class="th-card ${x.state}"><i class="th" aria-hidden="true">${esc(content.majors[n].numeral)}</i><div><div class="th-label">${esc(content.majors[n].name)}</div>${band(x, outMax)}<p class="th-attr">${esc(cardAttr(n))}</p></div></div>`;
+      }).join('')
+      : '<p class="th-about">Every card is within its chance range.</p>') + '</section>';
+    // Elements
+    const elMax = scaleOf(a.elements);
+    html += '<section class="th-sec"><h3 class="kicker">ELEMENTS</h3>' + a.elements.map((x) => {
+      const cards = corr.majors.filter((m) => (corr.signs[m.attr] || m.attr) === x.key).map((m) => shortName(m.n)).join(', ');
+      return themeRow(x, esc(themes.elements[x.key].name), cards, themes.elements[x.key], elMax);
+    }).join('') + '</section>';
+    // Planets
+    const plMax = scaleOf(a.planets);
+    html += '<section class="th-sec"><h3 class="kicker">PLANETS</h3>' + a.planets.map((x) => {
+      const t = themes.planets[x.key];
+      const card = corr.majors.find((m) => m.attr === x.key);
+      return themeRow(x, `${esc(t.glyph)} ${esc(t.name)}`, card ? content.majors[card.n].name : '', t, plMax);
+    }).join('') + '</section>';
+    html += '<p class="th-foot">Patterns firm up as readings add up. The band shows how much of what you see is ordinary chance.</p>';
+  }
+  box.innerHTML = html;
+  box.querySelectorAll('.th-chip').forEach((b) => { b.onclick = () => { themeDays = Number(b.dataset.days); renderThemes(all); }; });
+}
+
+function showRdTab(tab) {
+  rdTab = tab;
+  $('rt-journal').setAttribute('aria-selected', String(tab === 'journal'));
+  $('rt-themes').setAttribute('aria-selected', String(tab === 'themes'));
+  $('rd-list').hidden = tab !== 'journal';
+  $('rd-themes').hidden = tab !== 'themes';
+  $('rd-export').hidden = tab !== 'journal' || !game.loadReadings().length;
+}
+$('rt-journal').onclick = () => showRdTab('journal');
+$('rt-themes').onclick = () => { renderThemes(game.loadReadings()); showRdTab('themes'); };
+
+export function openReadingsList() {
+  const all = game.loadReadings();
+  renderJournal(all);
+  if (rdTab === 'themes') renderThemes(all);
+  showRdTab(rdTab);
   $('readings').hidden = false;
 }
 

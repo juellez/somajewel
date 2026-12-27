@@ -7,8 +7,10 @@ import * as sync from './sync.js';
 
 const $ = (id) => document.getElementById(id);
 
+// Content files carry the same build tag as this script, so phones don't keep old copies.
+const BUILD = new URL(import.meta.url).searchParams.get('v') || '';
 async function loadJSON(path, fallback) {
-  try { const r = await fetch(path); if (!r.ok) throw new Error(r.status); return await r.json(); }
+  try { const r = await fetch(BUILD ? `${path}?v=${BUILD}` : path); if (!r.ok) throw new Error(r.status); return await r.json(); }
   catch { return fallback; }
 }
 
@@ -30,13 +32,15 @@ async function boot() {
   if (appName) { const h = $('btn-home'); h.setAttribute('aria-label', appName); h.title = appName; }
   document.body.dataset.theme = game.settings.theme;
   installBacks();
-  const [majors, mantras, tasks, positions] = await Promise.all([
+  const [majors, mantras, tasks, positions, corr, themes] = await Promise.all([
     loadJSON('content/majors.json', []),
     loadJSON('content/mantras.json', []),
     loadJSON('content/tasks.json', []),
-    loadJSON('content/positions.json', {})
+    loadJSON('content/positions.json', {}),
+    loadJSON('content/correspondences.json', null),
+    loadJSON('content/themes.json', null)
   ]);
-  screens.setContent({ majors, mantras, tasks, positions });
+  screens.setContent({ majors, mantras, tasks, positions, corr, themes });
   ui.init(majors, { openAltar: screens.openAltar, toast: screens.toast, callIt: () => { game.endGame(); screens.openReading('lost'); } });
 
   game.onChange((evt) => {
