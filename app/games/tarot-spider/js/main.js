@@ -48,7 +48,7 @@ async function boot() {
       const m = majors[evt.arrived[evt.arrived.length - 1]];
       screens.toast(`${m ? m.numeral + ' ' + m.name : 'A major'} arrived`, 'Open', screens.openAltar);
     }
-    if (evt.type === 'won') setTimeout(() => screens.openReading('won'), 1100);
+    if (evt.type === 'won') screens.openReading('won', 1100); // kept at once, shown after the last cards settle
   });
 
   $('btn-menu').onclick = screens.openMenu;
@@ -67,7 +67,9 @@ async function boot() {
     if (every && sessionMs % every === 0) screens.checkIn(Math.round(sessionMs / 60000));
   }, 1000);
 
-  if (game.resume()) { ui.render(); updateMeta(); }
+  // An unfinished reading comes first: the game ended, but you hadn't saved it or let it go.
+  if (screens.resumePendingReading()) { /* its Continue leads on to the interlude and a new deal */ }
+  else if (game.resume()) { ui.render(); updateMeta(); }
   else screens.openShuffle();
 }
 
