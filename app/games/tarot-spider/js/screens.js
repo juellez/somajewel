@@ -467,6 +467,8 @@ export function openReading(result, delay = 0) {
 // ---------- readings: Journal | Themes ----------
 let rdTab = 'journal';
 let themeDays = 0; // 0 = all time
+let treePick = null; // sefira shown in the detail panel
+let showAllMajors = false;
 
 const cap = (w) => (w ? w[0].toUpperCase() + w.slice(1) : '');
 const shortName = (n) => content.majors[n].name.replace(/^The /, '');
@@ -546,10 +548,67 @@ function renderThemes(all) {
       const card = corr.majors.find((m) => m.attr === x.key);
       return themeRow(x, `${esc(t.glyph)} ${esc(t.name)}`, card ? content.majors[card.n].name : '', t, plMax);
     }).join('') + '</section>';
+    html += treeSection(a);
+    // Often together
+    if (a.pairs.length) {
+      const nm = (k) => content.majors[Number(k.slice(1))].name;
+      html += '<section class="th-sec"><h3 class="kicker">OFTEN TOGETHER</h3><div class="th-pairs">' + a.pairs.map((p) =>
+        `<div><span>${esc(nm(p.cards[0]))} <i>+</i> ${esc(nm(p.cards[1]))}</span><span>${p.count} readings</span></div>`).join('') + '</div></section>';
+    }
+    // All 22 majors, on request
+    html += `<button class="th-more" id="th-more" aria-expanded="${showAllMajors}">${showAllMajors ? 'Hide All 22 Majors' : 'See All 22 Majors'}</button>`;
+    if (showAllMajors) {
+      const mx = scaleOf(a.majors);
+      html += '<section class="th-sec th-all">' + [...a.majors].sort((x, y) => y.count - x.count || Number(x.key.slice(1)) - Number(y.key.slice(1))).map((x) =>
+        `<div class="th-allrow ${x.state}"><span class="th-label">${esc(content.majors[Number(x.key.slice(1))].name)}</span>${band(x, mx)}</div>`).join('') + '</section>';
+    }
     html += '<p class="th-foot">Patterns firm up as readings add up. The band shows how much of what you see is ordinary chance.</p>';
   }
   box.innerHTML = html;
   box.querySelectorAll('.th-chip').forEach((b) => { b.onclick = () => { themeDays = Number(b.dataset.days); renderThemes(all); }; });
+  box.querySelectorAll('.tree-node').forEach((b) => {
+    b.onclick = () => { treePick = treePick === b.dataset.n ? null : b.dataset.n; keepScroll(() => renderThemes(all)); };
+  });
+  const more = $('th-more');
+  if (more) more.onclick = () => { showAllMajors = !showAllMajors; keepScroll(() => renderThemes(all)); };
+}
+
+// Re-render without jumping: the sheet keeps its scroll position.
+function keepScroll(fn) {
+  const body = $('readings').querySelector('.sheet-body');
+  const y = body.scrollTop;
+  fn();
+  body.scrollTop = y;
+}
+
+// The Tree of Life: each path a major (thicker = more often), each sefira lit
+// by its count against its chance range, with a small band under its name.
+function treeSection(a) {
+  const { corr, themes } = content;
+  const W = 320, H = 600; // room below Malkuth for its name and band
+  const S = Object.fromEntries(corr.sefirot.map((s) => [s.n, s]));
+  const majorCount = Object.fromEntries(a.majors.map((x) => [Number(x.key.slice(1)), x]));
+  const lines = corr.majors.map((m) => {
+    const [p, q] = m.between.map((n) => S[n]);
+    const x = majorCount[m.n];
+    const w = Math.min(7, 1 + x.count * 0.6);
+    const o = x.state === 'above' ? 0.95 : Math.min(0.75, 0.2 + x.count * 0.06);
+    return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke-width="${w.toFixed(1)}" stroke-opacity="${o.toFixed(2)}"/>`;
+  }).join('');
+  const mx = scaleOf(a.sefirot);
+  const nodes = a.sefirot.map((x) => {
+    const s = S[x.key];
+    const picked = String(x.key) === treePick;
+    return `<button class="tree-node ${x.state}${picked ? ' picked' : ''}" data-n="${x.key}" aria-pressed="${picked}" aria-label="${esc(s.name)}" style="left:${(s.x / W) * 100}%;top:${(s.y / H) * 100}%"><span class="dot">${x.key}</span><span class="nm">${esc(s.name)}</span>${band(x, mx).replace('class="band', 'class="band mini')}</button>`;
+  }).join('');
+  let detail = '<p class="th-attr tree-hint">Tap a sefira for its count and meaning.</p>';
+  const pick = treePick && a.sefirot.find((x) => String(x.key) === treePick);
+  if (pick) {
+    const t = themes.sefirot[pick.key];
+    const extra = pick.state === 'above' ? t.high : pick.state === 'below' ? t.low : '';
+    detail = `<div class="tree-detail"><div class="td-head"><b>${esc(S[pick.key].name)}</b><span>${esc(t.gloss)}</span></div><p class="th-about">${esc(t.synopsis)}</p>${extra ? `<p class="th-note">${esc(extra)}</p>` : ''}<p class="th-attr">${pick.count} cards · chance range ${pick.lo}–${pick.hi}</p></div>`;
+  }
+  return `<section class="th-sec"><h3 class="kicker">TREE OF LIFE</h3><div class="tree"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${lines}</svg>${nodes}</div>${detail}</section>`;
 }
 
 function showRdTab(tab) {

@@ -364,3 +364,29 @@ body:has(#shuffle:not([hidden])) #meta { visibility: hidden; }
 .th-card > div { display: flex; flex-direction: column; gap: 5px; }
 .th-attr { margin: 0; font-size: 12px; color: var(--sub); }
 .th-foot { margin: 4px 8px; font-size: 13px; line-height: 1.45; color: var(--sub); text-align: center; }
+/* Themes: Tree of Life */
+.tree { position: relative; width: 100%; max-width: 320px; aspect-ratio: 320 / 600; align-self: center; }
+.tree svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--accent); stroke-linecap: round; }
+.tree-node { position: absolute; transform: translate(-50%, -17px); width: 76px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: none; color: var(--text); }
+.tree-node .dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; background: var(--bk-mid); border: 1.5px solid var(--gold); color: var(--text); }
+.tree-node.above .dot { background: var(--accent); color: var(--accent-ink); }
+.tree-node.below .dot { background: var(--bg); }
+.tree-node.picked .dot { box-shadow: 0 0 0 3px var(--panel2), 0 0 0 5px var(--text); }
+.tree-node .nm { font-size: 11px; line-height: 1.2; background: var(--panel2); padding: 0 3px; border-radius: 4px; }
+.band.mini { width: 60px; height: 10px; margin: 0; background: var(--panel2); border-radius: 3px; }
+.band.mini .bar { top: 4px; height: 3px; }
+.band.mini .num { display: none; }
+.tree-hint { text-align: center; }
+.tree-detail { background: var(--bg); border: 1px solid var(--accent); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.td-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.td-head b { font-size: 16px; font-weight: 500; }
+.td-head span { font-size: 12px; color: var(--sub); }
+/* Often together; all majors */
+.th-pairs { display: flex; flex-direction: column; gap: 8px; }
+.th-pairs div { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.th-pairs i { font-style: normal; color: var(--sub); }
+.th-pairs span + span { color: var(--sub); white-space: nowrap; }
+.th-more { align-self: center; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--accent); font-size: 16px; text-decoration: underline; text-underline-offset: 3px; }
+.th-all { gap: 10px; }
+.th-allrow { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 10px; align-items: center; }
+.th-allrow .th-label { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
