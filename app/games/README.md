@@ -56,5 +56,13 @@ Phones saved to the home screen keep old copies of a game's files. So in a
 game's `index.html`, every stylesheet, script and module address ends in
 `?v=__BUILD__`, and the deploy replaces `__BUILD__` with the commit. Modules
 are listed in the page's import map, so imports between them get the
-version too: **add each new module file there.** SomaJewel's link to a game
+version too: **add each new module file there.** Content files the game fetches
+(`content/*.json`) get the same tag from the build in `main.js`'s own address. SomaJewel's link to a game
 carries the same `?v=`, so the page itself is fetched fresh.
+
+## Tests
+
+Pure logic (no page) has tests under `tests/` at the repo root, outside `app/`
+so they never deploy. Run them from the repo root with Node 20 or newer:
+
+    node --test 'tests/**/*.test.mjs'

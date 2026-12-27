@@ -1,0 +1,481 @@
+{
+ "_note": "Cards from 28 real readings (order kept, dates replaced; no titles or reflections).",
+ "readings": [
+  {
+   "at": "2026-01-01T00:00:00Z",
+   "cards": [
+    {
+     "n": 16,
+     "state": "revealed"
+    },
+    {
+     "n": 11,
+     "state": "revealed"
+    },
+    {
+     "n": 13,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-01T12:00:00Z",
+   "cards": [
+    {
+     "n": 0,
+     "state": "revealed"
+    },
+    {
+     "n": 20,
+     "state": "revealed"
+    },
+    {
+     "n": 16,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-02T00:00:00Z",
+   "cards": [
+    {
+     "n": 0,
+     "state": "revealed"
+    },
+    {
+     "n": 4,
+     "state": "revealed"
+    },
+    {
+     "n": 8,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-02T12:00:00Z",
+   "cards": [
+    {
+     "n": 4,
+     "state": "revealed"
+    },
+    {
+     "n": 20,
+     "state": "revealed"
+    },
+    {
+     "n": 8,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-03T00:00:00Z",
+   "cards": [
+    {
+     "n": 5,
+     "state": "revealed"
+    },
+    {
+     "n": 16,
+     "state": "revealed"
+    },
+    {
+     "n": 8,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-03T12:00:00Z",
+   "cards": [
+    {
+     "n": 20,
+     "state": "revealed"
+    },
+    {
+     "n": 12,
+     "state": "revealed"
+    },
+    {
+     "n": 7,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-04T00:00:00Z",
+   "cards": [
+    {
+     "n": 5,
+     "state": "revealed"
+    },
+    {
+     "n": 19,
+     "state": "revealed"
+    },
+    {
+     "n": 0,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-04T12:00:00Z",
+   "cards": [
+    {
+     "n": 18,
+     "state": "revealed"
+    },
+    {
+     "n": 7,
+     "state": "revealed"
+    },
+    {
+     "n": 14,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-05T00:00:00Z",
+   "cards": [
+    {
+     "n": 1,
+     "state": "revealed"
+    },
+    {
+     "n": 20,
+     "state": "revealed"
+    },
+    {
+     "n": 19,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-05T12:00:00Z",
+   "cards": [
+    {
+     "n": 18,
+     "state": "revealed"
+    },
+    {
+     "n": 5,
+     "state": "revealed"
+    },
+    {
+     "n": 0,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-06T00:00:00Z",
+   "cards": [
+    {
+     "n": 10,
+     "state": "revealed"
+    },
+    {
+     "n": 3,
+     "state": "revealed"
+    },
+    {
+     "n": 5,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-06T12:00:00Z",
+   "cards": [
+    {
+     "n": 15,
+     "state": "revealed"
+    },
+    {
+     "n": 3,
+     "state": "revealed"
+    },
+    {
+     "n": 0,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-07T00:00:00Z",
+   "cards": [
+    {
+     "n": 11,
+     "state": "revealed"
+    },
+    {
+     "n": 17,
+     "state": "revealed"
+    },
+    {
+     "n": 4,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-07T12:00:00Z",
+   "cards": [
+    {
+     "n": 3,
+     "state": "revealed"
+    },
+    {
+     "n": 9,
+     "state": "revealed"
+    },
+    {
+     "n": 2,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-08T00:00:00Z",
+   "cards": [
+    {
+     "n": 1,
+     "state": "revealed"
+    },
+    {
+     "n": 8,
+     "state": "revealed"
+    },
+    {
+     "n": 4,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-08T12:00:00Z",
+   "cards": [
+    {
+     "n": 20,
+     "state": "revealed"
+    },
+    {
+     "n": 9,
+     "state": "revealed"
+    },
+    {
+     "n": 5,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-09T00:00:00Z",
+   "cards": [
+    {
+     "n": 8,
+     "state": "revealed"
+    },
+    {
+     "n": 21,
+     "state": "revealed"
+    },
+    {
+     "n": 16,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-09T12:00:00Z",
+   "cards": [
+    {
+     "n": 15,
+     "state": "revealed"
+    },
+    {
+     "n": 0,
+     "state": "revealed"
+    },
+    {
+     "n": 8,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-10T00:00:00Z",
+   "cards": [
+    {
+     "n": 8,
+     "state": "revealed"
+    },
+    {
+     "n": 14,
+     "state": "revealed"
+    },
+    {
+     "n": 0,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-10T12:00:00Z",
+   "cards": [
+    {
+     "n": 21,
+     "state": "revealed"
+    },
+    {
+     "n": 11,
+     "state": "revealed"
+    },
+    {
+     "n": 17,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-11T00:00:00Z",
+   "cards": [
+    {
+     "n": 9,
+     "state": "revealed"
+    },
+    {
+     "n": 6,
+     "state": "revealed"
+    },
+    {
+     "n": 0,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-11T12:00:00Z",
+   "cards": [
+    {
+     "n": 17,
+     "state": "revealed"
+    },
+    {
+     "n": 21,
+     "state": "revealed"
+    },
+    {
+     "n": 8,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-12T00:00:00Z",
+   "cards": [
+    {
+     "n": 17,
+     "state": "revealed"
+    },
+    {
+     "n": 14,
+     "state": "revealed"
+    },
+    {
+     "n": 19,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-12T12:00:00Z",
+   "cards": [
+    {
+     "n": 10,
+     "state": "revealed"
+    },
+    {
+     "n": 13,
+     "state": "revealed"
+    },
+    {
+     "n": 17,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-13T00:00:00Z",
+   "cards": [
+    {
+     "n": 18,
+     "state": "revealed"
+    },
+    {
+     "n": 20,
+     "state": "revealed"
+    },
+    {
+     "n": 21,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-13T12:00:00Z",
+   "cards": [
+    {
+     "n": 8,
+     "state": "revealed"
+    },
+    {
+     "n": 5,
+     "state": "revealed"
+    },
+    {
+     "n": 16,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-14T00:00:00Z",
+   "cards": [
+    {
+     "n": 8,
+     "state": "revealed"
+    },
+    {
+     "n": 1,
+     "state": "revealed"
+    },
+    {
+     "n": 3,
+     "state": "revealed"
+    }
+   ]
+  },
+  {
+   "at": "2026-01-14T12:00:00Z",
+   "cards": [
+    {
+     "n": 1,
+     "state": "revealed"
+    },
+    {
+     "n": 7,
+     "state": "revealed"
+    },
+    {
+     "n": 21,
+     "state": "revealed"
+    }
+   ]
+  }
+ ]
+}

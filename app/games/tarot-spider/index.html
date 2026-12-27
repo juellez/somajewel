@@ -115,11 +115,16 @@
   <div class="sheet-body">
     <div class="grab"></div>
     <div class="sheet-head">
-      <div class="kicker">PAST READINGS</div>
+      <div class="kicker">READINGS</div>
       <button class="rd-export" id="rd-export">Export</button>
-      <button class="close" data-close aria-label="Close past readings"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
+      <button class="close" data-close aria-label="Close readings"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
     </div>
-    <div id="rd-list"></div>
+    <div class="rd-tabs" role="tablist">
+      <button role="tab" id="rt-journal" aria-selected="true" aria-controls="rd-list">Journal</button>
+      <button role="tab" id="rt-themes" aria-selected="false" aria-controls="rd-themes">Themes</button>
+    </div>
+    <div id="rd-list" role="tabpanel"></div>
+    <div id="rd-themes" role="tabpanel" hidden></div>
   </div>
 </section>
 
@@ -175,6 +180,7 @@
      after each deploy instead of keeping old ones. The deploy fills in __BUILD__. -->
 <script type="importmap">
 {"imports": {
+  "./js/analyzer.js": "./js/analyzer.js?v=__BUILD__",
   "./js/art.js": "./js/art.js?v=__BUILD__",
   "./js/backs.generated.js": "./js/backs.generated.js?v=__BUILD__",
   "./js/deck.js": "./js/deck.js?v=__BUILD__",
