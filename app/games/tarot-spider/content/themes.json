@@ -1,0 +1,30 @@
+{
+  "_note": "Copy for the Themes screen. Synopsis always shows; high or low shows only when a count is outside its chance range. Draft: rewrite freely, keep each line under about 120 characters.",
+  "elements": {
+    "fire": { "name": "Fire", "synopsis": "Will, drive and creative spark. Passion, courage, the urge to act and begin.", "high": "Lots of momentum and appetite to act. Is there rest and fuel in it, or only burn?", "low": "The spark is quiet. What would you do if you trusted your own desire?" },
+    "air": { "name": "Air", "synopsis": "Mind and breath. Ideas, clarity, communication, choices and the truth of things.", "high": "Much thinking, deciding, naming. Where is the breath landing in the body?", "low": "Fewer words, less weighing. Is something waiting to be said or decided?" },
+    "earth": { "name": "Earth", "synopsis": "Body, work and home. Steadiness, resources, patience, what is real and practical.", "high": "The practical is loud: work, money, bodies, things. What needs tending with your hands?", "low": "Ground is thin. What would help you feel your feet, your home, your resources?" },
+    "water": { "name": "Water", "synopsis": "Feeling and intuition. Emotion, dreams, receptivity, relationships and letting go.", "high": "Feeling runs deep and close. What wants to move through, rather than be held?", "low": "Feeling and intuition are getting less room. What's asking to be felt?" }
+  },
+  "planets": {
+    "sun": { "name": "Sun", "glyph": "☉", "synopsis": "Vitality, self and clarity. Being seen, warmth, the core of who you are.", "high": "You're asked to shine and be seen. Where can you let yourself be fully visible?", "low": "Your own light is dim in the readings. What would warm you back up?" },
+    "moon": { "name": "Moon", "glyph": "☽", "synopsis": "Feeling, instinct and cycles. Intuition, memory, what is hidden or tidal.", "high": "The inner tide is strong. What do you already know without being told?", "low": "Intuition is quiet. When did you last listen inward before acting?" },
+    "mercury": { "name": "Mercury", "glyph": "☿", "synopsis": "Mind, messages and skill. Learning, wit, trade, the hands and the voice.", "high": "Tools, skill and messages are active. What are you ready to make or say?", "low": "Fewer messages and moves. Is there a skill or a conversation on hold?" },
+    "venus": { "name": "Venus", "glyph": "♀", "synopsis": "Love, beauty and pleasure. Values, art, ease, what you are drawn to.", "high": "Pleasure and beauty are calling. What would you savor today?", "low": "Ease and pleasure are scarce. Where could you let something be lovely?" },
+    "mars": { "name": "Mars", "glyph": "♂", "synopsis": "Drive, courage and heat. Conflict, desire, cutting away what must go.", "high": "Heat and upheaval keep coming. What is ready to fall away?", "low": "Little fire for the fight. Is there a boundary you've avoided holding?" },
+    "jupiter": { "name": "Jupiter", "glyph": "♃", "synopsis": "Growth, luck and faith. Generosity, wisdom, widening horizons.", "high": "Turning points and expansion. What door is opening wider?", "low": "Growth feels slow. What would faith in the larger cycle look like?" },
+    "saturn": { "name": "Saturn", "glyph": "♄", "synopsis": "Structure, time and limits. Discipline, mastery, endings that complete.", "high": "Completion and structure are here. What are you ready to finish well?", "low": "Little sense of form or finish. What needs a container or a deadline?" }
+  },
+  "sefirot": {
+    "1": { "gloss": "Crown", "synopsis": "The source. Pure being, unity, the first spark before form.", "high": "Drawn toward the source. What is the simplest true thing here?", "low": "Far from the source. What reminds you what this is all for?" },
+    "2": { "gloss": "Wisdom", "synopsis": "Raw creative force. The flash of insight, will before it has a shape.", "high": "Sparks and beginnings everywhere. Which one gets your energy?", "low": "Few new sparks. Where could you let an idea arrive unplanned?" },
+    "3": { "gloss": "Understanding", "synopsis": "Form and container. Receiving the spark and giving it shape, time and limit.", "high": "Shaping and containing. What form is this taking?", "low": "Ideas without vessels. What needs a shape, a plan or a boundary?" },
+    "4": { "gloss": "Mercy", "synopsis": "Expansion and generosity. Love that gives, builds and protects.", "high": "Generous and expanding. Are you giving from fullness, or past it?", "low": "Little expansion lately. Where could you be more generous with yourself?" },
+    "5": { "gloss": "Severity", "synopsis": "Strength and boundaries. Discernment, courage, the power to say no.", "high": "Boundaries and cutting are active. Is the no clean and kind?", "low": "Few edges. Is there a no that's overdue?" },
+    "6": { "gloss": "Beauty", "synopsis": "The heart. Harmony and integration, the self at the center of the tree.", "high": "Centered in the heart. What is coming into balance?", "low": "The readings circle the heart more than they pass through it." },
+    "7": { "gloss": "Victory", "synopsis": "Feeling and desire. Endurance, art, nature, the pull of what you love.", "high": "Desire and feeling lead. What do you love enough to keep going for?", "low": "Feeling and art are quiet. What would move you?" },
+    "8": { "gloss": "Splendor", "synopsis": "Mind and language. Pattern, ritual, analysis, the shaping of meaning.", "high": "Much analysis and naming. Can the body have a turn?", "low": "Little patterning or ritual. What practice would give this shape?" },
+    "9": { "gloss": "Foundation", "synopsis": "Dream and imagination. The subconscious, cycles, what holds it all together.", "high": "Dreams and the unseen are close. What are your dreams saying?", "low": "The dream layer is quiet. What would help you rest and receive?" },
+    "10": { "gloss": "Kingdom", "synopsis": "The body and the physical world. Daily life, where everything lands.", "high": "Much is landing in daily life. What is it asking of your body?", "low": "Not much is landing yet. Where does this need to touch the ground?" }
+  }
+}
