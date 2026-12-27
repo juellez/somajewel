@@ -58,3 +58,10 @@ game's `index.html`, every stylesheet, script and module address ends in
 are listed in the page's import map, so imports between them get the
 version too: **add each new module file there.** SomaJewel's link to a game
 carries the same `?v=`, so the page itself is fetched fresh.
+
+## Tests
+
+Pure logic (no page) has tests under `tests/` at the repo root, outside `app/`
+so they never deploy. Run them from the repo root with Node 20 or newer:
+
+    node --test 'tests/**/*.test.mjs'

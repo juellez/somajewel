@@ -1,0 +1,52 @@
+{
+  "system": "Golden Dawn / Rider-Waite",
+  "elements": ["fire", "air", "earth", "water"],
+  "planets": ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn"],
+  "signs": {
+    "aries": "fire", "leo": "fire", "sagittarius": "fire",
+    "gemini": "air", "libra": "air", "aquarius": "air",
+    "taurus": "earth", "virgo": "earth", "capricorn": "earth",
+    "cancer": "water", "scorpio": "water", "pisces": "water"
+  },
+  "majors": [
+    { "n": 0, "attr": "air", "letter": "Aleph", "path": 11, "between": [1, 2] },
+    { "n": 1, "attr": "mercury", "letter": "Beth", "path": 12, "between": [1, 3] },
+    { "n": 2, "attr": "moon", "letter": "Gimel", "path": 13, "between": [1, 6] },
+    { "n": 3, "attr": "venus", "letter": "Daleth", "path": 14, "between": [2, 3] },
+    { "n": 4, "attr": "aries", "letter": "Heh", "path": 15, "between": [2, 6] },
+    { "n": 5, "attr": "taurus", "letter": "Vav", "path": 16, "between": [2, 4] },
+    { "n": 6, "attr": "gemini", "letter": "Zayin", "path": 17, "between": [3, 6] },
+    { "n": 7, "attr": "cancer", "letter": "Cheth", "path": 18, "between": [3, 5] },
+    { "n": 8, "attr": "leo", "letter": "Teth", "path": 19, "between": [4, 5] },
+    { "n": 9, "attr": "virgo", "letter": "Yod", "path": 20, "between": [4, 6] },
+    { "n": 10, "attr": "jupiter", "letter": "Kaph", "path": 21, "between": [4, 7] },
+    { "n": 11, "attr": "libra", "letter": "Lamed", "path": 22, "between": [5, 6] },
+    { "n": 12, "attr": "water", "letter": "Mem", "path": 23, "between": [5, 8] },
+    { "n": 13, "attr": "scorpio", "letter": "Nun", "path": 24, "between": [6, 7] },
+    { "n": 14, "attr": "sagittarius", "letter": "Samekh", "path": 25, "between": [6, 9] },
+    { "n": 15, "attr": "capricorn", "letter": "Ayin", "path": 26, "between": [6, 8] },
+    { "n": 16, "attr": "mars", "letter": "Peh", "path": 27, "between": [7, 8] },
+    { "n": 17, "attr": "aquarius", "letter": "Tzaddi", "path": 28, "between": [7, 9] },
+    { "n": 18, "attr": "pisces", "letter": "Qoph", "path": 29, "between": [7, 10] },
+    { "n": 19, "attr": "sun", "letter": "Resh", "path": 30, "between": [8, 9] },
+    { "n": 20, "attr": "fire", "letter": "Shin", "path": 31, "between": [8, 10] },
+    { "n": 21, "attr": "saturn", "letter": "Tav", "path": 32, "between": [9, 10] }
+  ],
+  "sefirot": [
+    { "n": 1, "name": "Kether", "x": 160, "y": 24 },
+    { "n": 2, "name": "Chokmah", "x": 262, "y": 98 },
+    { "n": 3, "name": "Binah", "x": 58, "y": 98 },
+    { "n": 4, "name": "Chesed", "x": 262, "y": 228 },
+    { "n": 5, "name": "Geburah", "x": 58, "y": 228 },
+    { "n": 6, "name": "Tiphareth", "x": 160, "y": 292 },
+    { "n": 7, "name": "Netzach", "x": 262, "y": 398 },
+    { "n": 8, "name": "Hod", "x": 58, "y": 398 },
+    { "n": 9, "name": "Yesod", "x": 160, "y": 446 },
+    { "n": 10, "name": "Malkuth", "x": 160, "y": 528 }
+  ],
+  "courts": {
+    "_note": "For when court cards join the reading deck: a court's element is its suit's; it sits on one sefira by rank.",
+    "suits": { "W": "fire", "S": "air", "P": "earth", "C": "water" },
+    "ranks": { "11": 10, "12": 6, "13": 3, "14": 2 }
+  }
+}
