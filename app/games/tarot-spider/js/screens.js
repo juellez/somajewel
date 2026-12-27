@@ -290,6 +290,27 @@ let current = null;   // reading being shown
 let afterReading = null;
 let saved = null; // what a saved reading held when opened; null for a new one
 
+// A finished game's reading stays unfinished, on this device, until you save it
+// or choose not to, so an interruption (a call, the app closing) can't lose it.
+const PENDING = 'ts.pending';
+let pending = null; // { result } while the open reading is the unfinished one
+function keepPending() {
+  if (!pending || !current) return;
+  try { localStorage.setItem(PENDING, JSON.stringify({ r: current, result: pending.result })); } catch { /* storage full or off */ }
+}
+function dropPending() {
+  pending = null;
+  try { localStorage.removeItem(PENDING); } catch { /* */ }
+}
+export function resumePendingReading() {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(PENDING) || 'null'); } catch { /* */ }
+  if (!p || !p.r || !Array.isArray(p.r.cards)) return false;
+  pending = { result: p.result };
+  showReading(p.r, () => openInterlude(p.result));
+  return true;
+}
+
 function fmtClock(ms) { const m = Math.floor(ms / 60000), s2 = Math.floor((ms % 60000) / 1000); return `${m}:${String(s2).padStart(2, '0')}`; }
 function fmtDate(iso) { return new Date(iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); }
 function promptFor(m, pos) { return (m.prompts && m.prompts[pos]) || m.prompt; }
@@ -364,6 +385,7 @@ function renderReadingCards(r) {
       r.cards = cardsOf(r);
       r.cards[k].state = 'peeked';
       if (saved) game.saveReading(r); // a saved reading keeps the peek; a new one waits for Save
+      keepPending();
       renderReadingCards(r);
       updateDayOne();
     };
@@ -374,6 +396,7 @@ function updateDayOne() {
   if (!current) return;
   current.journal = $('rd-journal').value;
   current.title = $('rd-title').value;
+  keepPending();
   $('rd-dayone').href = `dayone://post?entry=${encodeURIComponent(readingText(current))}&tags=${encodeURIComponent('tarot spider,tarot')}`;
 }
 $('rd-journal').addEventListener('input', updateDayOne);
@@ -396,6 +419,7 @@ $('rd-copy').onclick = async () => {
 $('rd-dayone').addEventListener('click', (e) => { const a = e.currentTarget; a.classList.remove('flash'); void a.offsetWidth; a.classList.add('flash'); updateDayOne(); });
 
 function leaveReading() {
+  dropPending();
   $('reading').hidden = true;
   if (afterReading) afterReading();
 }
@@ -424,7 +448,7 @@ $('rd-skip').onclick = (e) => {
 $('rd-keep').onclick = (e) => { e.preventDefault(); $('rd-go').click(); };
 $('rd-letgo').onclick = (e) => { e.preventDefault(); leaveReading(); };
 
-export function openReading(result) {
+export function openReading(result, delay = 0) {
   const G = game.G;
   if (!G) { openInterlude(result); return; }
   // Only the majors that turned up on their own count; the rest stay face down (peek is optional).
@@ -432,7 +456,11 @@ export function openReading(result) {
   const waiting = G.altar.filter((a) => !a.shown);
   const cards = [...shown.map((a) => ({ n: a.n, state: 'revealed' })), ...waiting.map((a) => ({ n: a.n, state: 'hidden' }))];
   const r = { id: Date.now().toString(36), at: new Date().toISOString(), result, elapsed: G.elapsed, moves: G.moves, suits: G.suits, cards, title: '', journal: '' };
-  showReading(r, () => openInterlude(result));
+  // Kept right away, even before the reading appears.
+  pending = { result };
+  try { localStorage.setItem(PENDING, JSON.stringify({ r, result })); } catch { /* */ }
+  const show = () => { if (pending && pending.result === result) showReading(r, () => openInterlude(result)); };
+  if (delay) setTimeout(show, delay); else show();
 }
 
 export function openReadingsList() {
