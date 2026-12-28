@@ -505,7 +505,7 @@ function renderJournal(all) {
 // One count against its chance range: the band is the range, the line is the count.
 function band(x, max) {
   const pc = (v) => Math.max(0, Math.min(100, (v / max) * 100));
-  return `<div class="band ${x.state}"><span class="range" style="left:${pc(x.lo)}%;width:${pc(x.hi) - pc(x.lo)}%"></span><span class="bar" style="width:${pc(x.count)}%"></span><span class="num" style="left:${pc(x.count)}%">${x.count}</span></div>`;
+  return `<div class="band ${x.state}"><span class="range" style="left:${pc(x.lo)}%;width:${pc(x.hi) - pc(x.lo)}%"></span><span class="bar" style="width:${pc(x.count)}%"></span><span class="num" style="left:${Math.max(pc(x.count), pc(x.hi))}%">${x.count}</span></div>`;
 }
 const scaleOf = (rows) => Math.max(1, ...rows.map((x) => Math.max(x.hi, x.count))) * 1.15;
 
@@ -542,13 +542,13 @@ function renderThemes(all) {
     html += '<section class="th-sec"><h3 class="kicker">OUTSIDE CHANCE RANGE</h3>' + (out.length
       ? out.map((x) => {
         const n = Number(x.key.slice(1));
-        return `<div class="th-card ${x.state}"><i class="th" aria-hidden="true">${esc(content.majors[n].numeral)}</i><div><div class="th-label">${esc(content.majors[n].name)}</div>${band(x, outMax)}${spots(x.places)}<p class="th-attr">${esc(cardAttr(n))}</p></div></div>`;
+        return `<div class="th-card ${x.state}"><i class="th" aria-hidden="true">${esc(content.majors[n].numeral)}</i><div><div class="th-label">${esc(content.majors[n].name)}</div>${band(x, outMax)}${x.state === 'above' ? spots(x.places) : ''}<p class="th-attr">${esc(cardAttr(n))}</p></div></div>`;
       }).join('')
       : '<p class="th-about">Every card is within its chance range.</p>') + '</section>';
     // By position: cards that keep landing in the same spot
     html += '<section class="th-sec"><h3 class="kicker">BY POSITION</h3><p class="th-attr">Cards that keep landing in the same spot, past chance. The % is the share of that card\u2019s appearances; even is about 33%.</p><div class="th-bypos">' +
       a.byPosition.map((p) => `<div class="bp-col"><span class="bp-label">${SPOT[p.pos].toUpperCase()}</span><div class="bp-cards">${p.cards.length
-        ? p.cards.map((c) => { const n = Number(c.key.slice(1)); return `<div class="bp-card"><i class="th" aria-hidden="true">${esc(content.majors[n].numeral)}</i><span>${esc(shortName(n))}</span><b>${c.share}%</b></div>`; }).join('')
+        ? p.cards.map((c) => { const n = Number(c.key.slice(1)); return `<div class="bp-card"><i class="th" aria-hidden="true">${esc(content.majors[n].numeral)}</i><span>${esc(shortName(n))}</span><b>${c.share}%</b><small>${c.count} of ${c.total}</small></div>`; }).join('')
         : '<span class="bp-none">No pattern yet</span>'}</div></div>`).join('') + '</div></section>';
     // Elements
     const elMax = scaleOf(a.elements);
