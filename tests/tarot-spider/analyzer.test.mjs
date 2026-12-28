@@ -114,3 +114,35 @@ test('correspondences: 22 majors, each path touches two sefirot; Tiphareth has e
   corr.majors.forEach((m) => assert.equal(m.between.length, 2));
   assert.equal(corr.majors.filter((m) => m.between.includes(6)).length, 8);
 });
+
+test('28 real readings: where cards land (0–3 is chance for one card in one spot)', () => {
+  const a = analyze(readings, corr);
+  const places = (k) => pick(a.majors, k).places.map((p) => [p.count, p.lo, p.hi, p.state, p.share]);
+  assert.deepEqual(places('M8'), [[4, 0, 3, 'above', 40], [1, 0, 3, 'within', 10], [5, 0, 3, 'above', 50]]); // Strength
+  assert.deepEqual(places('M0').map((p) => p[3]), ['within', 'within', 'above']); // The Fool: leads
+  assert.equal(pick(a.majors, 'M0').places[2].share, 63);
+  assert.deepEqual(places('M20')[1], [4, 0, 3, 'above', 67]); // Judgement: unfolding
+});
+
+test('28 real readings: by position', () => {
+  const a = analyze(readings, corr);
+  assert.deepEqual(a.byPosition.map((p) => p.cards.map((c) => [c.key, c.count, c.share])), [
+    [['M8', 4, 40]],                 // present: Strength
+    [['M20', 4, 67]],                // unfolding: Judgement
+    [['M0', 5, 63], ['M8', 5, 50]],  // leads: the Fool, Strength
+  ]);
+});
+
+test('a high share alone does not light a spot', () => {
+  const a = analyze(readings, corr);
+  const hp = pick(a.majors, 'M2').places.find((p) => p.count === 1); // The High Priestess: seen once
+  assert.equal(hp.share, 100);
+  assert.equal(hp.state, 'within');
+});
+
+test('face-down cards keep their position but do not count there', () => {
+  const r = [{ at: '2026-03-01T00:00:00Z', cards: [{ n: 1, state: 'revealed' }, { n: 2, state: 'hidden' }, { n: 3, state: 'peeked' }] }];
+  const a = analyze(r, corr, { min: 1 });
+  assert.equal(pick(a.majors, 'M3').places[2].count, 1);
+  assert.equal(pick(a.majors, 'M2').count, 0);
+});
