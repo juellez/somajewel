@@ -473,6 +473,13 @@ let treePick = null; // sefira shown in the detail panel
 let showAllMajors = false;
 
 const cap = (w) => (w ? w[0].toUpperCase() + w.slice(1) : '');
+const SPOT = ['Present', 'Unfolding', 'Leads To'];
+// Where a card lands: the busy spots lit, with the share of its appearances there.
+function spots(places) {
+  return `<div class="th-spots">${places.map((p) => (p.state === 'above'
+    ? `<span class="on"><i></i>${SPOT[p.pos]} <b>${p.share}%</b></span>`
+    : `<span><i></i>${SPOT[p.pos]}</span>`)).join('')}</div>`;
+}
 const shortName = (n) => content.majors[n].name.replace(/^The /, '');
 
 function thumbs(r) {
@@ -535,9 +542,14 @@ function renderThemes(all) {
     html += '<section class="th-sec"><h3 class="kicker">OUTSIDE CHANCE RANGE</h3>' + (out.length
       ? out.map((x) => {
         const n = Number(x.key.slice(1));
-        return `<div class="th-card ${x.state}"><i class="th" aria-hidden="true">${esc(content.majors[n].numeral)}</i><div><div class="th-label">${esc(content.majors[n].name)}</div>${band(x, outMax)}<p class="th-attr">${esc(cardAttr(n))}</p></div></div>`;
+        return `<div class="th-card ${x.state}"><i class="th" aria-hidden="true">${esc(content.majors[n].numeral)}</i><div><div class="th-label">${esc(content.majors[n].name)}</div>${band(x, outMax)}${spots(x.places)}<p class="th-attr">${esc(cardAttr(n))}</p></div></div>`;
       }).join('')
       : '<p class="th-about">Every card is within its chance range.</p>') + '</section>';
+    // By position: cards that keep landing in the same spot
+    html += '<section class="th-sec"><h3 class="kicker">BY POSITION</h3><p class="th-attr">Cards that keep landing in the same spot, past chance. The % is the share of that card\u2019s appearances; even is about 33%.</p><div class="th-bypos">' +
+      a.byPosition.map((p) => `<div class="bp-col"><span class="bp-label">${SPOT[p.pos].toUpperCase()}</span><div class="bp-cards">${p.cards.length
+        ? p.cards.map((c) => { const n = Number(c.key.slice(1)); return `<div class="bp-card"><i class="th" aria-hidden="true">${esc(content.majors[n].numeral)}</i><span>${esc(shortName(n))}</span><b>${c.share}%</b></div>`; }).join('')
+        : '<span class="bp-none">No pattern yet</span>'}</div></div>`).join('') + '</div></section>';
     // Elements
     const elMax = scaleOf(a.elements);
     html += '<section class="th-sec"><h3 class="kicker">ELEMENTS</h3>' + a.elements.map((x) => {
