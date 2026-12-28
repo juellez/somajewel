@@ -283,6 +283,8 @@ $('mn-restart').onclick = () => {
   game.restartDeal();
 };
 $('mn-readings').onclick = () => { $('menu').hidden = true; openReadingsList(); };
+// Readings from the top bar, any time: during a game, on the deal screen, after one.
+$('btn-readings').onclick = () => { $('menu').hidden = true; openReadingsList(); };
 
 // ---------- reading ----------
 const POS = ['present', 'unfolding', 'leads'];
@@ -488,7 +490,8 @@ function renderJournal(all) {
     }).join('')
     : '<p class="sub">No saved readings yet. After a game, tap Save Reading to keep one here.</p>';
   $('rd-list').querySelectorAll('.rd-item').forEach((b) => {
-    b.onclick = () => { const r = all.find((x) => x.id === b.dataset.id); $('readings').hidden = true; if (r) showReading(r, null); };
+    // Opened from the journal, a reading's Close (or Save Changes) comes back to the journal.
+    b.onclick = () => { const r = all.find((x) => x.id === b.dataset.id); $('readings').hidden = true; if (r) showReading(r, openReadingsList); };
   });
 }
 
