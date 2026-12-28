@@ -126,6 +126,7 @@ test('28 real readings: where cards land (0–3 is chance for one card in one sp
 
 test('28 real readings: by position', () => {
   const a = analyze(readings, corr);
+  assert.deepEqual(a.byPosition[2].cards.map((c) => c.total), [8, 10]); // the Fool 8, Strength 10
   assert.deepEqual(a.byPosition.map((p) => p.cards.map((c) => [c.key, c.count, c.share])), [
     [['M8', 4, 40]],                 // present: Strength
     [['M20', 4, 67]],                // unfolding: Judgement

@@ -184,7 +184,7 @@ export function analyze(readings, corr, opts = {}) {
     pos,
     cards: majors
       .filter((x) => x.places[pos].state === 'above')
-      .map((x) => ({ key: x.key, count: x.places[pos].count, share: x.places[pos].share }))
+      .map((x) => ({ key: x.key, count: x.places[pos].count, total: x.count, share: x.places[pos].share }))
       .sort((a, b) => b.count - a.count || b.share - a.share),
   }));
 
