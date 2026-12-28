@@ -12,10 +12,17 @@ const MAJORS = 22;
 // Cards a reading counts: turned up or peeked. Face-down cards don't count.
 // Older readings stored plain card numbers.
 export function countedCards(r) {
-  return (r.cards || [])
-    .map((c) => (typeof c === 'number' ? { n: c, state: 'revealed' } : c))
-    .filter((c) => c && c.state !== 'hidden');
+  return positioned(r).filter((c) => c.state !== 'hidden');
 }
+
+// The reading's cards in position order (present, unfolding, leads), each
+// tagged with its position index. Older readings stored plain card numbers.
+export function positioned(r) {
+  return (r.cards || [])
+    .map((c, pos) => ({ ...(typeof c === 'number' ? { n: c, state: 'revealed' } : c), pos }))
+    .filter((c) => c && (c.n !== undefined || c.suit));
+}
+export const POSITIONS = 3;
 
 // A card's id across readings: majors are "M<n>". Court cards, when they join
 // the reading deck, will be "C<suit><rank>" (e.g. "CC13", Guardian of Cups).
@@ -87,6 +94,8 @@ export function analyze(readings, corr, opts = {}) {
   // Count cards, and the expected number of each a fair shuffle would give:
   // per reading, (cards counted) × (share of the reading deck).
   const cardCount = new Map();
+  const cardAt = new Map(); // key → counts per position
+  const perPosition = new Array(POSITIONS).fill(0); // expected per card, per position
   const pairs = new Map();
   let N = 0, expectedPerMajor = 0;
   const shareSum = { el: {}, pl: {}, sef: {} };
@@ -114,6 +123,11 @@ export function analyze(readings, corr, opts = {}) {
       const key = cardKey(c);
       keys.push(key);
       cardCount.set(key, (cardCount.get(key) || 0) + 1);
+      if (c.pos < POSITIONS) {
+        if (!cardAt.has(key)) cardAt.set(key, new Array(POSITIONS).fill(0));
+        cardAt.get(key)[c.pos]++;
+        perPosition[c.pos] += 1 / pool;
+      }
       const g = groupsOf(c, corr);
       if (g.element) count.el[g.element]++;
       if (g.planet) count.pl[g.planet]++;
@@ -133,7 +147,23 @@ export function analyze(readings, corr, opts = {}) {
     return { key, count: c, expected: Math.round(expected * 10) / 10, lo, hi, state: rate(c, lo, hi) };
   };
 
-  const majors = corr.majors.map((m) => measure(`M${m.n}`, cardCount.get(`M${m.n}`) || 0, expectedPerMajor));
+  // Where each card lands. A spot lights when the count there is past its chance
+  // range (not just a high share: a card seen twice, both in one spot, stays unlit).
+  // Each position holds one card per reading, so its trials are that position's cards.
+  const posCounts = new Array(POSITIONS).fill(0);
+  inPeriod.forEach((r) => countedCards(r).forEach((c) => { if (c.pos < POSITIONS) posCounts[c.pos]++; }));
+  const placesOf = (key, total) => {
+    const at = cardAt.get(key) || new Array(POSITIONS).fill(0);
+    return at.map((count, pos) => {
+      const n = posCounts[pos];
+      const [lo, hi] = chanceRange(n, n ? perPosition[pos] / n : 0);
+      return { pos, count, lo, hi, state: rate(count, lo, hi), share: total ? Math.round((count / total) * 100) : 0 };
+    });
+  };
+  const majors = corr.majors.map((m) => {
+    const x = measure(`M${m.n}`, cardCount.get(`M${m.n}`) || 0, expectedPerMajor);
+    return { ...x, places: placesOf(x.key, x.count) };
+  });
   const elements = corr.elements.map((e) => measure(e, count.el[e], shareSum.el[e]));
   const planets = corr.planets.map((p) => measure(p, count.pl[p], shareSum.pl[p]));
   // A sefira counts every card that touches it, so with paths each card counts twice
@@ -149,7 +179,16 @@ export function analyze(readings, corr, opts = {}) {
     .slice(0, 5)
     .map(([k, c]) => ({ cards: k.split('|'), count: c }));
 
-  return { ...base, majors, elements, planets, sefirot, outside, pairs: pairList };
+  // Cards that keep landing in the same spot, past chance.
+  const byPosition = Array.from({ length: POSITIONS }, (_, pos) => ({
+    pos,
+    cards: majors
+      .filter((x) => x.places[pos].state === 'above')
+      .map((x) => ({ key: x.key, count: x.places[pos].count, share: x.places[pos].share }))
+      .sort((a, b) => b.count - a.count || b.share - a.share),
+  }));
+
+  return { ...base, majors, elements, planets, sefirot, outside, pairs: pairList, byPosition };
 }
 
 // Start of a period, for the 30 Days / 90 Days buttons.
