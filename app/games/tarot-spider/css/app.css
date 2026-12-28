@@ -390,3 +390,5 @@ body:has(#shuffle:not([hidden])) #meta { visibility: hidden; }
 .th-all { gap: 10px; }
 .th-allrow { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 10px; align-items: center; }
 .th-allrow .th-label { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#meta span { white-space: nowrap; }
+@media (max-width: 360px) { #title { font-size: 11px; letter-spacing: 0.12em; } #meta { gap: 6px; font-size: 11px; } #bar .icon { width: 40px; } }

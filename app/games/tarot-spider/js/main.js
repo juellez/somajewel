@@ -63,7 +63,7 @@ async function boot() {
   let sessionMs = 0;
   setInterval(() => {
     if (document.hidden || !game.G || game.G.status !== 'play') return;
-    if (!$('shuffle').hidden || !$('interlude').hidden || !$('reading').hidden) return;
+    if (!$('shuffle').hidden || !$('interlude').hidden || !$('reading').hidden || !$('readings').hidden) return; // the clock waits while you look at readings
     game.tick(1000);
     sessionMs += 1000;
     updateMeta();
